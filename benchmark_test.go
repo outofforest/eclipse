@@ -1,0 +1,134 @@
+package eclipse
+
+import (
+	"fmt"
+	"io"
+	mathrand "math/rand"
+	"testing"
+)
+
+const (
+	numOfRecords = 2000000
+	density      = 1
+)
+
+func BenchmarkReference64(b *testing.B) {
+	l1 := [(numOfRecords + numOfBits - 1) / numOfBits]uint64{}
+	l2 := [(numOfRecords + numOfBits - 1) / numOfBits]uint64{}
+
+	for i := range cap(l1) {
+		l1[i] = mathrand.Uint64()
+		l2[i] = mathrand.Uint64()
+	}
+
+	var r uint64
+	b.ResetTimer()
+	for range b.N {
+		for i, l := range l1 {
+			r = l & l2[i]
+		}
+	}
+	b.StopTimer()
+
+	_, _ = fmt.Fprint(io.Discard, r)
+}
+
+func BenchmarkAND(b *testing.B) {
+	l1 := Direct(createLabels())
+	l2 := Direct(createLabels())
+
+	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
+	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
+
+	and := AND(l1, l2)
+	r := make([]uint64, numOfBits)
+
+	b.ResetTimer()
+	for range b.N {
+		for range numberOfChunks {
+			and(r)
+		}
+	}
+	b.StopTimer()
+
+	_, _ = fmt.Fprint(io.Discard, r)
+}
+
+func BenchmarkOR(b *testing.B) {
+	l1 := createLabels()
+	l2 := createLabels()
+
+	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
+	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
+
+	or := OR(l1, l2)
+	r := make([]uint64, numOfBits)
+
+	b.ResetTimer()
+	for range b.N {
+		for range numberOfChunks {
+			or(r)
+		}
+	}
+	b.StopTimer()
+
+	_, _ = fmt.Fprint(io.Discard, r)
+}
+
+func BenchmarkCombined1(b *testing.B) {
+	l1 := createLabels()
+	l2 := createLabels()
+	l3 := createLabels()
+	l4 := createLabels()
+	l5 := createLabels()
+	l6 := createLabels()
+	l7 := createLabels()
+
+	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
+	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
+
+	r := make([]uint64, numOfBits)
+	filter := AND(
+		OR(l1, l2, l3),
+		OR(l4, l5),
+		OR(l6, l7),
+	)
+
+	b.ResetTimer()
+	for range b.N {
+		for range numberOfChunks {
+			filter(r)
+		}
+	}
+	b.StopTimer()
+
+	_, _ = fmt.Fprint(io.Discard, r)
+}
+
+func BenchmarkLabelEncoding(b *testing.B) {
+	indices := make([]uint64, 0, numOfRecords)
+	for i := range uint64(cap(indices)) {
+		if mathrand.Intn(100) < density {
+			indices = append(indices, i)
+		}
+	}
+
+	b.ResetTimer()
+	for range b.N {
+		e := newEncoder()
+		for _, i := range indices {
+			e.Set(i)
+		}
+	}
+	b.StopTimer()
+}
+
+func createLabels() []uint64 {
+	e := newEncoder()
+	for i := range uint64(numOfRecords) {
+		if mathrand.Intn(100) < density {
+			e.Set(i)
+		}
+	}
+	return e.Labels()
+}
