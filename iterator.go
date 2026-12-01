@@ -1,32 +1,34 @@
 package eclipse
 
 type iterator struct {
-	labels    []uint64
-	realIndex uint64
+	labels []uint64
+	index  int
+	result []uint64
 }
 
 func newIterator(labels []uint64) *iterator {
 	return &iterator{
 		labels: labels,
+		result: make([]uint64, numOfBits),
 	}
 }
 
-func (it *iterator) Next() (uint64, uint64, bool) {
-	return it.Forward(0)
-}
-
-func (it *iterator) Forward(index uint64) (uint64, uint64, bool) {
-	for i, l := range it.labels {
-		if l&oneByteNumFlag == 0 {
-			it.realIndex += l
-			continue
-		}
-
-		it.realIndex++
-		if it.realIndex > index {
-			it.labels = it.labels[i+1:]
-			return l, it.realIndex - 1, true
+func (it *iterator) Next() []uint64 {
+	if it.index >= len(it.labels) {
+		return nil
+	}
+	mask := it.labels[it.index]
+	it.index++
+	if mask == 0 {
+		return nil
+	}
+	for i := range numOfBits {
+		if mask&(1<<i) == 0 {
+			it.result[i] = 0
+		} else {
+			it.result[i] = it.labels[it.index]
+			it.index++
 		}
 	}
-	return 0x00, 0, false
+	return it.result
 }
