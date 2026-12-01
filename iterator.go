@@ -3,32 +3,30 @@ package eclipse
 type iterator struct {
 	labels []uint64
 	index  int
-	result []uint64
 }
 
 func newIterator(labels []uint64) *iterator {
 	return &iterator{
 		labels: labels,
-		result: make([]uint64, numOfBits),
 	}
 }
 
-func (it *iterator) Next() []uint64 {
+func (it *iterator) Next(result []uint64) bool {
 	if it.index >= len(it.labels) {
-		return nil
+		return false
 	}
 	mask := it.labels[it.index]
 	it.index++
 	if mask == 0 {
-		return nil
+		return false
 	}
 	for i := range numOfBits {
 		if mask&(1<<i) == 0 {
-			it.result[i] = 0
+			result[i] = 0
 		} else {
-			it.result[i] = it.labels[it.index]
+			result[i] = it.labels[it.index]
 			it.index++
 		}
 	}
-	return it.result
+	return true
 }
