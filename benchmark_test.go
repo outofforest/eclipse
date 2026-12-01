@@ -9,7 +9,7 @@ import (
 
 const (
 	numOfRecords = 2000000
-	density      = 1
+	density      = 5
 )
 
 func BenchmarkReference64(b *testing.B) {
