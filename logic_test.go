@@ -12,13 +12,13 @@ func TestOR(t *testing.T) {
 	requireT := require.New(t)
 
 	l1 := []uint64{0b11, 0b0001, 0b0010, 0b1, 0b0100}
-	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000}
+	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
 	or := OR(l1, l2, l3)
 	result := newResult()
 
-	or(result)
+	requireT.True(or(result))
 	requireT.Equal(
 		[]uint64{
 			0b0111, 0b1110, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -29,7 +29,7 @@ func TestOR(t *testing.T) {
 		result,
 	)
 
-	or(result)
+	requireT.True(or(result))
 	requireT.Equal(
 		[]uint64{
 			0b1101, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -39,6 +39,20 @@ func TestOR(t *testing.T) {
 		},
 		result,
 	)
+
+	requireT.True(or(result))
+	requireT.Equal(
+		[]uint64{
+			0b0010, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+		},
+		result,
+	)
+
+	requireT.False(or(result))
+	requireT.Equal(zeros, result)
 }
 
 func TestAND(t *testing.T) {
@@ -46,14 +60,14 @@ func TestAND(t *testing.T) {
 
 	requireT := require.New(t)
 
-	l1 := Direct([]uint64{0b11, 0b1110, 0b1101, 0b1, 0b1011})
-	l2 := Direct([]uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111})
+	l1 := Direct([]uint64{0b11, 0b1110, 0b1101, 0b1, 0b1011, 0b1, 0b1111})
+	l2 := Direct([]uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1111})
 	l3 := Direct([]uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110})
 
 	and := AND(l1, l2, l3)
 	result := newResult()
 
-	and(result)
+	requireT.True(and(result))
 	requireT.Equal(
 		[]uint64{
 			0b1000, 0b0001, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -64,7 +78,7 @@ func TestAND(t *testing.T) {
 		result,
 	)
 
-	and(result)
+	requireT.True(and(result))
 	requireT.Equal(
 		[]uint64{
 			0b0010, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -74,6 +88,12 @@ func TestAND(t *testing.T) {
 		},
 		result,
 	)
+
+	requireT.True(and(result))
+	requireT.Equal(zeros, result)
+
+	requireT.False(and(result))
+	requireT.Equal(zeros, result)
 }
 
 func TestORAND(t *testing.T) {
@@ -83,13 +103,13 @@ func TestORAND(t *testing.T) {
 
 	l1 := []uint64{0b11, 0b0001, 0b0010, 0b1, 0b0100}
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000}
-	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
+	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001, 0b1, 0b1111}
 	l4 := []uint64{0b11, 0b1010, 0b1100, 0b1, 0b1000}
 
 	filter := AND(OR(l1, l2), OR(l3, l4))
 	result := newResult()
 
-	filter(result)
+	requireT.True(filter(result))
 	requireT.Equal(
 		[]uint64{
 			0b0010, 0b0100, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -100,7 +120,7 @@ func TestORAND(t *testing.T) {
 		result,
 	)
 
-	filter(result)
+	requireT.True(filter(result))
 	requireT.Equal(
 		[]uint64{
 			0b1000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -110,4 +130,10 @@ func TestORAND(t *testing.T) {
 		},
 		result,
 	)
+
+	requireT.True(filter(result))
+	requireT.Equal(zeros, result)
+
+	requireT.False(filter(result))
+	requireT.Equal(zeros, result)
 }
