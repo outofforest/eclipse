@@ -55,7 +55,49 @@ func TestOR(t *testing.T) {
 	requireT.Equal(zeros, result)
 }
 
-func TestAND(t *testing.T) {
+func TestAnd(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	l1 := []uint64{0b11, 0b1110, 0b1101, 0b1, 0b1011}
+	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
+	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
+
+	and := AND(l1, l2, l3)
+	result := newResult()
+
+	requireT.True(and(result))
+	requireT.Equal(
+		[]uint64{
+			0b1000, 0b0001, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+		},
+		result,
+	)
+
+	requireT.True(and(result))
+	requireT.Equal(
+		[]uint64{
+			0b0010, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+		},
+		result,
+	)
+
+	requireT.True(and(result))
+	requireT.Equal(zeros, result)
+
+	result = newResult()
+	requireT.False(and(result))
+	requireT.Equal(zeros, result)
+}
+
+func TestCombine(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -64,7 +106,7 @@ func TestAND(t *testing.T) {
 	l2 := Direct([]uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1111})
 	l3 := Direct([]uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110})
 
-	and := AND(l1, l2, l3)
+	and := Combine(l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(result))
@@ -96,17 +138,19 @@ func TestAND(t *testing.T) {
 	requireT.Equal(zeros, result)
 }
 
-func TestORAND(t *testing.T) {
+func TestCombineAll(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
 
 	l1 := []uint64{0b11, 0b0001, 0b0010, 0b1, 0b0100}
-	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000}
-	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001, 0b1, 0b1111}
-	l4 := []uint64{0b11, 0b1010, 0b1100, 0b1, 0b1000}
+	l2 := []uint64{0b11, 0b0010, 0b0110, 0b1, 0b1000}
+	l3 := []uint64{0b11, 0b0100, 0b1010, 0b1, 0b0001, 0b1, 0b1111}
+	l4 := []uint64{0b11, 0b1010, 0b1110, 0b1, 0b1000}
+	l5 := []uint64{0b11, 0b1111, 0b0101, 0b1, 0b1101}
+	l6 := []uint64{0b11, 0b1111, 0b1110, 0b1, 0b1100}
 
-	filter := AND(OR(l1, l2), OR(l3, l4))
+	filter := Combine(OR(l1, l2), OR(l3, l4), AND(l5, l6))
 	result := newResult()
 
 	requireT.True(filter(result))

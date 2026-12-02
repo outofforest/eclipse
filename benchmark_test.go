@@ -40,7 +40,7 @@ func BenchmarkAND(b *testing.B) {
 	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
-	and := AND(l1, l2)
+	and := Combine(l1, l2)
 	r := make([]uint64, numOfBits)
 
 	b.ResetTimer()
@@ -88,7 +88,7 @@ func BenchmarkCombined1(b *testing.B) {
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
 	r := make([]uint64, numOfBits)
-	filter := AND(
+	filter := Combine(
 		OR(l1, l2, l3),
 		OR(l4, l5),
 		OR(l6, l7),
