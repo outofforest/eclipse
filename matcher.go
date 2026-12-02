@@ -1,7 +1,5 @@
 package eclipse
 
-import "iter"
-
 // Filter provides bit filter for specific criterion.
 type Filter[T any] interface {
 	Add(o T)
@@ -28,7 +26,7 @@ func (m *Matcher[T]) Add(o T) {
 }
 
 // Match finds records matching provided criteria.
-func (m *Matcher[T]) Match(o T) iter.Seq[uint64] {
+func (m *Matcher[T]) Match(o T) func() (uint64, bool) {
 	sources := make([]LabelSource, 0, len(m.filters))
 	for _, f := range m.filters {
 		if s := f.Match(o); s != nil {
@@ -39,22 +37,27 @@ func (m *Matcher[T]) Match(o T) iter.Seq[uint64] {
 		return nil
 	}
 
-	return func(yield func(uint64) bool) {
-		labels := make([]uint64, numOfBits)
-		s := Combine(sources...)
-		var bitIndex uint64
-		for s(labels) {
-			for _, l := range labels {
-				for j := range uint64(numOfBits) {
-					mask := uint64(1) << j
-					if mask > l {
-						break
-					}
-					if l&mask != 0 && !yield(bitIndex+j) {
-						return
-					}
+	s := Combine(sources...)
+	labels := make([]uint64, numOfBits)
+	var bitIndex uint64
+	return func() (uint64, bool) {
+		for {
+			if bitIndex%(numOfBits*numOfBits) == 0 && !s(labels) {
+				return 0, false
+			}
+
+			l := labels[bitIndex/numOfBits%numOfBits]
+			startBit := bitIndex % numOfBits
+			for bit := startBit; bit < numOfBits; bit++ {
+				mask := uint64(1) << bit
+				if mask > l {
+					bitIndex += numOfBits - startBit
+					break
 				}
-				bitIndex += numOfBits
+				if l&mask != 0 {
+					bitIndex += bit - startBit + 1
+					return bitIndex - 1, true
+				}
 			}
 		}
 	}
