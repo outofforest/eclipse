@@ -34,17 +34,17 @@ func BenchmarkReference64(b *testing.B) {
 }
 
 func BenchmarkAND(b *testing.B) {
-	l1 := Direct(createLabels())
-	l2 := Direct(createLabels())
+	l1 := createLabels()
+	l2 := createLabels()
 
 	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
-	and := Combine(l1, l2)
 	r := make([]uint64, numOfBits)
 
 	b.ResetTimer()
 	for range b.N {
+		and := AND(l1, l2)
 		for range numberOfChunks {
 			and(r)
 		}
@@ -61,11 +61,11 @@ func BenchmarkOR(b *testing.B) {
 	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
-	or := OR(l1, l2)
 	r := make([]uint64, numOfBits)
 
 	b.ResetTimer()
 	for range b.N {
+		or := OR(l1, l2)
 		for range numberOfChunks {
 			or(r)
 		}
@@ -90,15 +90,15 @@ func BenchmarkCombined(b *testing.B) {
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
 	r := make([]uint64, numOfBits)
-	filter := Combine(
-		OR(l1, l2, l3),
-		OR(l4, l5),
-		OR(l6, l7),
-		AND(l8, l9),
-	)
 
 	b.ResetTimer()
 	for range b.N {
+		filter := Combine(
+			OR(l1, l2, l3),
+			OR(l4, l5),
+			OR(l6, l7),
+			AND(l8, l9),
+		)
 		for range numberOfChunks {
 			filter(r)
 		}
@@ -106,6 +106,30 @@ func BenchmarkCombined(b *testing.B) {
 	b.StopTimer()
 
 	_, _ = fmt.Fprint(io.Discard, r)
+}
+
+func BenchmarkMatcher(b *testing.B) {
+	m := NewMatcher(
+		NewBoolFilter[int](func(v int) bool {
+			return v%100 == 0
+		}),
+	)
+
+	for i := range numOfRecords {
+		m.Add(i)
+	}
+
+	b.ResetTimer()
+	for range b.N {
+		it := m.Match(0)
+		for {
+			_, ok := it()
+			if !ok {
+				break
+			}
+		}
+	}
+	b.StopTimer()
 }
 
 func BenchmarkLabelEncoding(b *testing.B) {
