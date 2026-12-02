@@ -34,11 +34,17 @@ func (m *Matcher[T]) Match(o T, index uint64) func() (uint64, bool) {
 			sources = append(sources, s)
 		}
 	}
-	if len(sources) == 0 {
+
+	var s LabelSource
+	switch len(sources) {
+	case 0:
 		return nil
+	case 1:
+		s = sources[0]
+	default:
+		s = Combine(sources...)
 	}
 
-	s := Combine(sources...)
 	labels := make([]uint64, numOfBits)
 	var initialized bool
 	return func() (uint64, bool) {
