@@ -75,7 +75,7 @@ func BenchmarkOR(b *testing.B) {
 	_, _ = fmt.Fprint(io.Discard, r)
 }
 
-func BenchmarkCombined1(b *testing.B) {
+func BenchmarkCombined(b *testing.B) {
 	l1 := createLabels()
 	l2 := createLabels()
 	l3 := createLabels()
@@ -83,6 +83,8 @@ func BenchmarkCombined1(b *testing.B) {
 	l5 := createLabels()
 	l6 := createLabels()
 	l7 := createLabels()
+	l8 := createLabels()
+	l9 := createLabels()
 
 	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
@@ -92,6 +94,7 @@ func BenchmarkCombined1(b *testing.B) {
 		OR(l1, l2, l3),
 		OR(l4, l5),
 		OR(l6, l7),
+		AND(l8, l9),
 	)
 
 	b.ResetTimer()
