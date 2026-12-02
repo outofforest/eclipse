@@ -4,18 +4,20 @@ package eclipse
 type LabelSource func(result []uint64) bool
 
 // Direct creates label source from label slice.
-func Direct(labels []uint64) LabelSource {
+func Direct(startChunkIndex uint64, labels []uint64) LabelSource {
 	it := newIterator(labels)
+	it.Forward(startChunkIndex)
 	return func(result []uint64) bool {
 		return it.Next(result)
 	}
 }
 
 // OR computes logical OR of labels.
-func OR(ls ...[]uint64) LabelSource {
+func OR(startChunkIndex uint64, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
 		its[i] = newIterator(l)
+		its[i].Forward(startChunkIndex)
 	}
 	it0 := its[0]
 	its = its[1:]
@@ -29,10 +31,11 @@ func OR(ls ...[]uint64) LabelSource {
 }
 
 // AND computes logical AND of labels.
-func AND(ls ...[]uint64) LabelSource {
+func AND(startChunkIndex uint64, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
 		its[i] = newIterator(l)
+		its[i].Forward(startChunkIndex)
 	}
 	it0 := its[0]
 	its = its[1:]
