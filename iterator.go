@@ -15,10 +15,10 @@ func newIterator(labels []uint64) *iterator {
 	}
 }
 
-func (it *iterator) Next(result []uint64) {
+func (it *iterator) Next(result []uint64) bool {
 	if it.index >= len(it.labels) {
 		clear(result)
-		return
+		return false
 	}
 	mask := it.labels[it.index]
 	it.index++
@@ -26,11 +26,13 @@ func (it *iterator) Next(result []uint64) {
 	switch mask {
 	case 0:
 		clear(result)
+		return true
 	case math.MaxUint64:
 		for i := range numOfBits {
 			result[i] = it.labels[it.index]
 			it.index++
 		}
+		return true
 	default:
 		for i := range numOfBits {
 			if mask&(1<<i) == 0 {
@@ -40,23 +42,26 @@ func (it *iterator) Next(result []uint64) {
 				it.index++
 			}
 		}
+		return true
 	}
 }
 
-func (it *iterator) Or(result []uint64) {
+func (it *iterator) Or(result []uint64) bool {
 	if it.index >= len(it.labels) {
-		return
+		return false
 	}
 	mask := it.labels[it.index]
 	it.index++
 
 	switch mask {
 	case 0:
+		return true
 	case math.MaxUint64:
 		for i := range numOfBits {
 			result[i] |= it.labels[it.index]
 			it.index++
 		}
+		return true
 	default:
 		for i := range numOfBits {
 			if mask&(1<<i) != 0 {
@@ -64,5 +69,6 @@ func (it *iterator) Or(result []uint64) {
 				it.index++
 			}
 		}
+		return true
 	}
 }

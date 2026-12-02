@@ -1,13 +1,13 @@
 package eclipse
 
 // LabelSource is a source of labels.
-type LabelSource func(result []uint64)
+type LabelSource func(result []uint64) bool
 
 // Direct creates label source from label slice.
 func Direct(labels []uint64) LabelSource {
 	it := newIterator(labels)
-	return func(result []uint64) {
-		it.Next(result)
+	return func(result []uint64) bool {
+		return it.Next(result)
 	}
 }
 
@@ -19,11 +19,12 @@ func OR(ls ...[]uint64) LabelSource {
 	}
 	it0 := its[0]
 	its = its[1:]
-	return func(result []uint64) {
-		it0.Next(result)
+	return func(result []uint64) bool {
+		res := it0.Next(result)
 		for _, it := range its {
-			it.Or(result)
+			res = it.Or(result) || res
 		}
+		return res
 	}
 }
 
@@ -32,13 +33,18 @@ func AND(ss ...LabelSource) LabelSource {
 	result2 := make([]uint64, numOfBits)
 	s0 := ss[0]
 	ss = ss[1:]
-	return func(result []uint64) {
-		s0(result)
+	return func(result []uint64) bool {
+		res := s0(result)
 		for _, s := range ss {
-			s(result2)
-			for i, r := range result2 {
-				result[i] &= r
+			if s(result2) {
+				res = true
+				for i, r := range result2 {
+					result[i] &= r
+				}
+			} else {
+				clear(result)
 			}
 		}
+		return res
 	}
 }
