@@ -29,7 +29,24 @@ func OR(ls ...[]uint64) LabelSource {
 }
 
 // AND computes logical AND of labels.
-func AND(ss ...LabelSource) LabelSource {
+func AND(ls ...[]uint64) LabelSource {
+	its := make([]*iterator, len(ls))
+	for i, l := range ls {
+		its[i] = newIterator(l)
+	}
+	it0 := its[0]
+	its = its[1:]
+	return func(result []uint64) bool {
+		res := it0.Next(result)
+		for _, it := range its {
+			res = it.And(result) || res
+		}
+		return res
+	}
+}
+
+// Combine combines results.
+func Combine(ss ...LabelSource) LabelSource {
 	result2 := make([]uint64, numOfBits)
 	s0 := ss[0]
 	ss = ss[1:]
