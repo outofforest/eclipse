@@ -26,9 +26,9 @@ func (b *boolFilter[T]) Add(o T) {
 	b.index++
 }
 
-func (b *boolFilter[T]) Match(o T) LabelSource {
+func (b *boolFilter[T]) Match(o T, startChunkIndex uint64) LabelSource {
 	if b.boolFunc(o) {
-		return Direct(b.encoder.Labels())
+		return Direct(startChunkIndex, b.encoder.Labels())
 	}
 	return nil
 }

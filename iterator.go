@@ -2,6 +2,7 @@ package eclipse
 
 import (
 	"math"
+	"math/bits"
 )
 
 type iterator struct {
@@ -12,6 +13,14 @@ type iterator struct {
 func newIterator(labels []uint64) *iterator {
 	return &iterator{
 		labels: labels,
+	}
+}
+
+func (it *iterator) Forward(chunks uint64) {
+	it.index = 0
+	for i := uint64(0); i < chunks && it.index < len(it.labels); i++ {
+		mask := it.labels[it.index]
+		it.index += bits.OnesCount64(mask) + 1
 	}
 }
 

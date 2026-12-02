@@ -3,7 +3,7 @@ package eclipse
 // Filter provides bit filter for specific criterion.
 type Filter[T any] interface {
 	Add(o T)
-	Match(o T) LabelSource
+	Match(o T, startIndex uint64) LabelSource
 }
 
 // Matcher matches records against filters.
@@ -26,10 +26,11 @@ func (m *Matcher[T]) Add(o T) {
 }
 
 // Match finds records matching provided criteria.
-func (m *Matcher[T]) Match(o T) func() (uint64, bool) {
+func (m *Matcher[T]) Match(o T, index uint64) func() (uint64, bool) {
+	startChunkIndex := index / (numOfBits * numOfBits)
 	sources := make([]LabelSource, 0, len(m.filters))
 	for _, f := range m.filters {
-		if s := f.Match(o); s != nil {
+		if s := f.Match(o, startChunkIndex); s != nil {
 			sources = append(sources, s)
 		}
 	}
@@ -39,24 +40,27 @@ func (m *Matcher[T]) Match(o T) func() (uint64, bool) {
 
 	s := Combine(sources...)
 	labels := make([]uint64, numOfBits)
-	var bitIndex uint64
+	var initialized bool
 	return func() (uint64, bool) {
 		for {
-			if bitIndex%(numOfBits*numOfBits) == 0 && !s(labels) {
-				return 0, false
+			if index%(numOfBits*numOfBits) == 0 || !initialized {
+				initialized = true
+				if !s(labels) {
+					return 0, false
+				}
 			}
 
-			l := labels[bitIndex/numOfBits%numOfBits]
-			startBit := bitIndex % numOfBits
+			l := labels[index/numOfBits%numOfBits]
+			startBit := index % numOfBits
 			for bit := startBit; bit < numOfBits; bit++ {
 				mask := uint64(1) << bit
 				if mask > l {
-					bitIndex += numOfBits - startBit
+					index += numOfBits - startBit
 					break
 				}
 				if l&mask != 0 {
-					bitIndex += bit - startBit + 1
-					return bitIndex - 1, true
+					index += bit - startBit + 1
+					return index - 1, true
 				}
 			}
 		}

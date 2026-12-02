@@ -44,7 +44,7 @@ func BenchmarkAND(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		and := AND(l1, l2)
+		and := AND(0, l1, l2)
 		for range numberOfChunks {
 			and(r)
 		}
@@ -65,7 +65,7 @@ func BenchmarkOR(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		or := OR(l1, l2)
+		or := OR(0, l1, l2)
 		for range numberOfChunks {
 			or(r)
 		}
@@ -94,10 +94,10 @@ func BenchmarkCombined(b *testing.B) {
 	b.ResetTimer()
 	for range b.N {
 		filter := Combine(
-			OR(l1, l2, l3),
-			OR(l4, l5),
-			OR(l6, l7),
-			AND(l8, l9),
+			OR(0, l1, l2, l3),
+			OR(0, l4, l5),
+			OR(0, l6, l7),
+			AND(0, l8, l9),
 		)
 		for range numberOfChunks {
 			filter(r)
@@ -121,7 +121,7 @@ func BenchmarkMatcher(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		it := m.Match(0)
+		it := m.Match(0, 0)
 		for {
 			_, ok := it()
 			if !ok {
