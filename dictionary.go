@@ -7,7 +7,7 @@ var _ Filter[struct{}] = &dictionaryFilter[struct{}, int]{}
 
 type dictionaryFilter[T any, U comparable] struct {
 	dictFunc  ValueDictionaryFunc[T, U]
-	logicFunc func(f1, f2 LabelSource) LabelSource
+	logicFunc func(ls ...[]uint64) LabelSource
 	encoders  map[U]*encoder
 	index     uint64
 }
@@ -15,7 +15,7 @@ type dictionaryFilter[T any, U comparable] struct {
 // NewDictionaryFilter returns filter creating map for each item in dictionary.
 func NewDictionaryFilter[T any, U comparable](
 	dictFunc ValueDictionaryFunc[T, U],
-	logicFunc func(f1, f2 LabelSource) LabelSource,
+	logicFunc func(ls ...[]uint64) LabelSource,
 ) Filter[T] {
 	return &dictionaryFilter[T, U]{
 		dictFunc:  dictFunc,
@@ -32,7 +32,7 @@ func (d *dictionaryFilter[T, U]) Add(o T) {
 			e = newEncoder()
 			d.encoders[v] = e
 		}
-		e.SetBit(d.index)
+		e.Set(d.index)
 	}
 	d.index++
 }
@@ -45,18 +45,21 @@ func (d *dictionaryFilter[T, U]) Match(o T) LabelSource {
 		}
 		return Direct([]uint64{})
 	}
-	var labels LabelSource
+	labels := make([][]uint64, 0, len(values))
 	for _, v := range values {
 		e := d.encoders[v]
 		if e == nil {
 			continue
 		}
-		if labels == nil {
-			labels = Direct(e.Labels())
-		} else {
-			labels = d.logicFunc(labels, Direct(e.Labels()))
-		}
+		labels = append(labels, e.Labels())
 	}
 
-	return labels
+	switch len(labels) {
+	case 0:
+		return nil
+	case 1:
+		return Direct(labels[0])
+	default:
+		return d.logicFunc(labels...)
+	}
 }
