@@ -21,7 +21,7 @@ func NewBoolFilter[T any](boolFunc ValueBoolFunc[T]) Filter[T] {
 
 func (b *boolFilter[T]) Add(o T) {
 	if b.boolFunc(o) {
-		b.encoder.SetBit(b.index)
+		b.encoder.Set(b.index)
 	}
 	b.index++
 }

@@ -28,39 +28,33 @@ func (m *Matcher[T]) Add(o T) {
 }
 
 // Match finds records matching provided criteria.
-func (m *Matcher[T]) Match(o T) iter.Seq[int] {
-	var labels LabelSource
+func (m *Matcher[T]) Match(o T) iter.Seq[uint64] {
+	sources := make([]LabelSource, 0, len(m.filters))
 	for _, f := range m.filters {
-		l := f.Match(o)
-		if l == nil {
-			continue
-		}
-		if labels == nil {
-			labels = l
-		} else {
-			labels = AND(labels, l)
+		if s := f.Match(o); s != nil {
+			sources = append(sources, s)
 		}
 	}
-	if labels == nil {
+	if len(sources) == 0 {
 		return nil
 	}
 
-	it := newIterator(labels())
-	return func(yield func(int) bool) {
-		for {
-			l, i, ok := it.Next()
-			if !ok {
-				return
-			}
-			bitIndex := int(i * numOfBits)
-			for j := range numOfBits {
-				mask := uint64(1) << j
-				if mask > l {
-					break
+	return func(yield func(uint64) bool) {
+		labels := make([]uint64, numOfBits)
+		s := Combine(sources...)
+		var bitIndex uint64
+		for s(labels) {
+			for _, l := range labels {
+				for j := range uint64(numOfBits) {
+					mask := uint64(1) << j
+					if mask > l {
+						break
+					}
+					if l&mask != 0 && !yield(bitIndex+j) {
+						return
+					}
 				}
-				if l&mask != 0 && !yield(bitIndex+j) {
-					return
-				}
+				bitIndex += numOfBits
 			}
 		}
 	}

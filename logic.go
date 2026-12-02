@@ -45,14 +45,14 @@ func AND(ls ...[]uint64) LabelSource {
 	}
 }
 
-// Combine combines results.
-func Combine(ss ...LabelSource) LabelSource {
+// Combine combines sources.
+func Combine(sources ...LabelSource) LabelSource {
 	result2 := make([]uint64, numOfBits)
-	s0 := ss[0]
-	ss = ss[1:]
+	s0 := sources[0]
+	sources = sources[1:]
 	return func(result []uint64) bool {
 		res := s0(result)
-		for _, s := range ss {
+		for _, s := range sources {
 			if s(result2) {
 				res = true
 				for i, r := range result2 {

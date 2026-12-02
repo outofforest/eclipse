@@ -65,7 +65,7 @@ func (b *bucketFilter[T, U]) Add(o T) {
 	minBucket, maxBucket, ok := b.buckets(o)
 	if ok {
 		for i := minBucket; i <= maxBucket; i++ {
-			b.encoders[i].SetBit(b.index)
+			b.encoders[i].Set(b.index)
 		}
 	}
 	b.index++
@@ -77,11 +77,16 @@ func (b *bucketFilter[T, U]) Match(o T) LabelSource {
 		return nil
 	}
 
-	labels := Direct(b.encoders[minBucket].Labels())
-	for i := minBucket + 1; i <= maxBucket; i++ {
-		labels = OR(labels, Direct(b.encoders[i].Labels()))
+	if minBucket == maxBucket {
+		return Direct(b.encoders[minBucket].Labels())
 	}
-	return labels
+
+	labels := make([][]uint64, 0, maxBucket-minBucket+1)
+	for i := minBucket; i <= maxBucket; i++ {
+		labels = append(labels, b.encoders[i].Labels())
+	}
+
+	return OR(labels...)
 }
 
 func (b *bucketFilter[T, U]) buckets(o T) (uint64, uint64, bool) {
