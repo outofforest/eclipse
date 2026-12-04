@@ -1,4 +1,4 @@
-module github.com/outofforest/charter
+module github.com/outofforest/eclipse
 
 go 1.26.0
 
