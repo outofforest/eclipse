@@ -21,12 +21,14 @@ func TestDictionary1(t *testing.T) {
 		m.Add(i)
 	}
 
-	it := m.Match(10, 0)
+	itf := m.Match(10)
+	it := itf(0)
 	requireT.Nil(it)
 
 	// ====
 
-	it = m.Match(0, 0)
+	itf = m.Match(0)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -38,7 +40,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(1, 0)
+	itf = m.Match(1)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -50,7 +53,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(2, 0)
+	itf = m.Match(2)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -62,7 +66,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(3, 0)
+	itf = m.Match(3)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -74,7 +79,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(4, 0)
+	itf = m.Match(4)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -86,7 +92,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(5, 0)
+	itf = m.Match(5)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -98,7 +105,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(6, 0)
+	itf = m.Match(6)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -110,7 +118,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(7, 0)
+	itf = m.Match(7)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -122,7 +131,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(8, 0)
+	itf = m.Match(8)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -134,7 +144,8 @@ func TestDictionary1(t *testing.T) {
 
 	// ====
 
-	it = m.Match(9, 0)
+	itf = m.Match(9)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -163,12 +174,14 @@ func TestDictionary2(t *testing.T) {
 		m.Add(i)
 	}
 
-	it := m.Match(11, 0)
+	itf := m.Match(11)
+	it := itf(0)
 	requireT.Nil(it)
 
 	// ====
 
-	it = m.Match(0, 0)
+	itf = m.Match(0)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -184,7 +197,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(1, 0)
+	itf = m.Match(1)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -204,7 +218,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(2, 0)
+	itf = m.Match(2)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -224,7 +239,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(3, 0)
+	itf = m.Match(3)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -244,7 +260,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(4, 0)
+	itf = m.Match(4)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -264,7 +281,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(5, 0)
+	itf = m.Match(5)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -284,7 +302,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(6, 0)
+	itf = m.Match(6)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -304,7 +323,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(7, 0)
+	itf = m.Match(7)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -324,7 +344,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(8, 0)
+	itf = m.Match(8)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -344,7 +365,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(9, 0)
+	itf = m.Match(9)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -360,7 +382,8 @@ func TestDictionary2(t *testing.T) {
 
 	// ====
 
-	it = m.Match(10, 0)
+	itf = m.Match(10)
+	it = itf(0)
 	requireT.NotNil(it)
 
 	i, ok = it()
