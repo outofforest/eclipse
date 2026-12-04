@@ -44,7 +44,7 @@ func BenchmarkAND(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		and := AND(0, IntegrationVariantDirect, l1, l2)
+		and := ANDLabels(0, IntegrationVariantDirect, l1, l2)
 		for range numberOfChunks {
 			and(&r)
 		}
@@ -65,7 +65,7 @@ func BenchmarkOR(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		or := OR(0, IntegrationVariantDirect, l1, l2)
+		or := ORLabels(0, IntegrationVariantDirect, l1, l2)
 		for range numberOfChunks {
 			or(&r)
 		}

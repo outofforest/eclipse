@@ -15,7 +15,7 @@ func TestORDirect(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(0, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(0, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -64,7 +64,7 @@ func TestORForward1(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(1, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(1, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -102,7 +102,7 @@ func TestORForward2(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(2, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(2, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -129,7 +129,7 @@ func TestORForward3(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(3, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(3, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.False(or(&result))
@@ -145,7 +145,7 @@ func TestAndDirect(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(0, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(0, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -187,7 +187,7 @@ func TestAndForward1(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(1, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(1, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -218,7 +218,7 @@ func TestAndForward2(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(2, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(2, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -238,7 +238,7 @@ func TestAndForward3(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(3, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(3, IntegrationVariantDirect, l1, l2, l3)
 
 	result := newResult()
 	requireT.False(and(&result))

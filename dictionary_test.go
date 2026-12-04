@@ -14,7 +14,7 @@ func TestDictionary1(t *testing.T) {
 	m := NewMatcher(
 		NewDictionaryFilter[int, int](func(o int) []int {
 			return []int{o}
-		}, OR),
+		}, ORLabels),
 	)
 
 	for i := range 10 {
@@ -167,7 +167,7 @@ func TestDictionary2(t *testing.T) {
 				o,
 				o + 1,
 			}
-		}, OR),
+		}, ORLabels),
 	)
 
 	for i := range 10 {
