@@ -40,13 +40,13 @@ func BenchmarkAND(b *testing.B) {
 	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
-	r := make([]uint64, numOfBits)
+	var r Chunk
 
 	b.ResetTimer()
 	for range b.N {
 		and := AND(0, IntegrationVariantDirect, l1, l2)
 		for range numberOfChunks {
-			and(r)
+			and(&r)
 		}
 	}
 	b.StopTimer()
@@ -61,13 +61,13 @@ func BenchmarkOR(b *testing.B) {
 	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
 	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
 
-	r := make([]uint64, numOfBits)
+	var r Chunk
 
 	b.ResetTimer()
 	for range b.N {
 		or := OR(0, IntegrationVariantDirect, l1, l2)
 		for range numberOfChunks {
-			or(r)
+			or(&r)
 		}
 	}
 	b.StopTimer()

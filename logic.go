@@ -1,7 +1,10 @@
 package eclipse
 
+// Chunk is the chunk of 64 labels.
+type Chunk [numOfBits]uint64
+
 // LabelSource is a source of labels.
-type LabelSource func(result []uint64) bool
+type LabelSource func(result *Chunk) bool
 
 // IntegrationVariant instructs the logical operator on how to merge operation into result.
 type IntegrationVariant uint8
@@ -24,7 +27,7 @@ func Direct(startChunkIndex uint64, iv IntegrationVariant, labels []uint64) Labe
 
 	switch iv {
 	case IntegrationVariantDirect:
-		return it.Next
+		return it.Load
 	case IntegrationVariantOR:
 		return it.Or
 	case IntegrationVariantAND:
@@ -47,8 +50,8 @@ func OR(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSour
 		it0 := its[0]
 		its = its[1:]
 
-		return func(result []uint64) bool {
-			res := it0.Next(result)
+		return func(result *Chunk) bool {
+			res := it0.Load(result)
 
 			for _, it := range its {
 				res = it.Or(result) || res
@@ -56,7 +59,7 @@ func OR(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSour
 			return res
 		}
 	case IntegrationVariantOR:
-		return func(result []uint64) bool {
+		return func(result *Chunk) bool {
 			var res bool
 			for _, it := range its {
 				res = it.Or(result) || res
@@ -67,15 +70,15 @@ func OR(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSour
 		it0 := its[0]
 		its = its[1:]
 
-		buf := make([]uint64, numOfBits)
-		return func(result []uint64) bool {
-			res := it0.Next(buf)
+		var buf Chunk
+		return func(result *Chunk) bool {
+			res := it0.Load(&buf)
 			for _, it := range its {
-				res = it.Or(buf) || res
+				res = it.Or(&buf) || res
 			}
 
 			for i, b := range buf {
-				result[i] &= b
+				(*result)[i] &= b
 			}
 
 			return res
@@ -98,8 +101,8 @@ func AND(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSou
 		it0 := its[0]
 		its = its[1:]
 
-		return func(result []uint64) bool {
-			res := it0.Next(result)
+		return func(result *Chunk) bool {
+			res := it0.Load(result)
 			for _, it := range its {
 				res = it.And(result) || res
 			}
@@ -109,21 +112,21 @@ func AND(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSou
 		it0 := its[0]
 		its = its[1:]
 
-		buf := make([]uint64, numOfBits)
-		return func(result []uint64) bool {
-			res := it0.Next(buf)
+		var buf Chunk
+		return func(result *Chunk) bool {
+			res := it0.Load(&buf)
 			for _, it := range its {
-				res = it.And(buf) || res
+				res = it.And(&buf) || res
 			}
 
 			for i, b := range buf {
-				result[i] |= b
+				(*result)[i] |= b
 			}
 
 			return res
 		}
 	case IntegrationVariantAND:
-		return func(result []uint64) bool {
+		return func(result *Chunk) bool {
 			var res bool
 			for _, it := range its {
 				res = it.And(result) || res

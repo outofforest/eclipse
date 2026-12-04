@@ -51,7 +51,7 @@ func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
 			return nil
 		}
 
-		labels := make([]uint64, numOfBits)
+		var labels Chunk
 		var initialized bool
 		return func() (uint64, bool) {
 			for {
@@ -60,7 +60,7 @@ func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
 
 					var res bool
 					for _, s := range sources {
-						res = s(labels) || res
+						res = s(&labels) || res
 					}
 					if !res {
 						return 0, false
