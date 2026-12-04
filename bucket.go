@@ -71,14 +71,14 @@ func (b *bucketFilter[T, U]) Add(o T) {
 	b.index++
 }
 
-func (b *bucketFilter[T, U]) Match(o T, startChunkIndex uint64) LabelSource {
+func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex uint64) LabelSource {
 	minBucket, maxBucket, ok := b.buckets(o)
 	if !ok {
 		return nil
 	}
 
 	if minBucket == maxBucket {
-		return Direct(startChunkIndex, b.encoders[minBucket].Labels())
+		return Direct(startChunkIndex, iv, b.encoders[minBucket].Labels())
 	}
 
 	labels := make([][]uint64, 0, maxBucket-minBucket+1)
@@ -86,7 +86,7 @@ func (b *bucketFilter[T, U]) Match(o T, startChunkIndex uint64) LabelSource {
 		labels = append(labels, b.encoders[i].Labels())
 	}
 
-	return OR(startChunkIndex, labels...)
+	return OR(startChunkIndex, iv, labels...)
 }
 
 func (b *bucketFilter[T, U]) buckets(o T) (uint64, uint64, bool) {

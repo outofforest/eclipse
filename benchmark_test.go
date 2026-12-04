@@ -44,7 +44,7 @@ func BenchmarkAND(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		and := AND(0, l1, l2)
+		and := AND(0, IntegrationVariantDirect, l1, l2)
 		for range numberOfChunks {
 			and(r)
 		}
@@ -65,42 +65,9 @@ func BenchmarkOR(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		or := OR(0, l1, l2)
+		or := OR(0, IntegrationVariantDirect, l1, l2)
 		for range numberOfChunks {
 			or(r)
-		}
-	}
-	b.StopTimer()
-
-	_, _ = fmt.Fprint(io.Discard, r)
-}
-
-func BenchmarkCombined(b *testing.B) {
-	l1 := createLabels()
-	l2 := createLabels()
-	l3 := createLabels()
-	l4 := createLabels()
-	l5 := createLabels()
-	l6 := createLabels()
-	l7 := createLabels()
-	l8 := createLabels()
-	l9 := createLabels()
-
-	numberOfItems := (numOfRecords + numOfBits - 1) / numOfBits
-	numberOfChunks := (numberOfItems + numOfBits - 1) / numOfBits
-
-	r := make([]uint64, numOfBits)
-
-	b.ResetTimer()
-	for range b.N {
-		filter := Combine(
-			OR(0, l1, l2, l3),
-			OR(0, l4, l5),
-			OR(0, l6, l7),
-			AND(0, l8, l9),
-		)
-		for range numberOfChunks {
-			filter(r)
 		}
 	}
 	b.StopTimer()
