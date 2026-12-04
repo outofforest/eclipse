@@ -3,11 +3,17 @@ package eclipse
 // LabelSource is a source of labels.
 type LabelSource func(result []uint64) bool
 
+// IntegrationVariant instructs the logical operator on how to merge operation into result.
 type IntegrationVariant uint8
 
 const (
+	// IntegrationVariantDirect means operation initializes and applies labels to the result.
 	IntegrationVariantDirect IntegrationVariant = iota
+
+	// IntegrationVariantOR means operation is ORed to the result without initialization.
 	IntegrationVariantOR
+
+	// IntegrationVariantAND means operation is ANDed to the result without initialization.
 	IntegrationVariantAND
 )
 
