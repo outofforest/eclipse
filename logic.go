@@ -37,8 +37,8 @@ func Direct(startChunkIndex uint64, iv IntegrationVariant, labels []uint64) Labe
 	}
 }
 
-// OR computes logical OR of labels.
-func OR(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
+// ORLabels computes logical ORLabels of labels.
+func ORLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
 		its[i] = newIterator(l)
@@ -88,8 +88,8 @@ func OR(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSour
 	}
 }
 
-// AND computes logical AND of labels.
-func AND(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
+// ANDLabels computes logical ANDLabels of labels.
+func ANDLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
 		its[i] = newIterator(l)

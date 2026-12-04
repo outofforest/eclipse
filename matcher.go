@@ -84,3 +84,127 @@ func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
 		}
 	}
 }
+
+var _ Filter[struct{}] = &or[struct{}]{}
+
+type or[T any] struct {
+	filters []Filter[T]
+}
+
+// OR creates filter which combines subfilters using OR logic.
+func OR[T any](filters ...Filter[T]) Filter[T] {
+	return &or[T]{
+		filters: filters,
+	}
+}
+
+func (or *or[T]) Add(o T) {
+	for _, f := range or.filters {
+		f.Add(o)
+	}
+}
+
+//nolint:dupl
+func (or *or[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource {
+	sources := make([]LabelSource, 0, len(or.filters))
+
+	iv2 := iv
+	if iv == IntegrationVariantAND {
+		iv2 = IntegrationVariantDirect
+	}
+	for _, f := range or.filters {
+		if s := f.Match(o, iv2, startIndex); s != nil {
+			sources = append(sources, s)
+			iv2 = IntegrationVariantOR
+		}
+	}
+
+	switch iv {
+	case IntegrationVariantDirect, IntegrationVariantOR:
+		return func(result *Chunk) bool {
+			var res bool
+			for _, s := range sources {
+				res = s(result) || res
+			}
+			return res
+		}
+	case IntegrationVariantAND:
+		var buf Chunk
+		return func(result *Chunk) bool {
+			var res bool
+			for _, s := range sources {
+				res = s(&buf) || res
+			}
+
+			for i, b := range buf {
+				(*result)[i] &= b
+			}
+
+			return res
+		}
+	default:
+		panic("invalid integration variant")
+	}
+}
+
+var _ Filter[struct{}] = &and[struct{}]{}
+
+type and[T any] struct {
+	filters []Filter[T]
+}
+
+// AND creates filter which combines subfilters using AND logic.
+func AND[T any](filters ...Filter[T]) Filter[T] {
+	return &and[T]{
+		filters: filters,
+	}
+}
+
+func (and *and[T]) Add(o T) {
+	for _, f := range and.filters {
+		f.Add(o)
+	}
+}
+
+//nolint:dupl
+func (and *and[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource {
+	sources := make([]LabelSource, 0, len(and.filters))
+
+	iv2 := iv
+	if iv == IntegrationVariantOR {
+		iv2 = IntegrationVariantDirect
+	}
+	for _, f := range and.filters {
+		if s := f.Match(o, iv2, startIndex); s != nil {
+			sources = append(sources, s)
+			iv2 = IntegrationVariantAND
+		}
+	}
+
+	switch iv {
+	case IntegrationVariantDirect, IntegrationVariantAND:
+		return func(result *Chunk) bool {
+			var res bool
+			for _, s := range sources {
+				res = s(result) || res
+			}
+			return res
+		}
+	case IntegrationVariantOR:
+		var buf Chunk
+		return func(result *Chunk) bool {
+			var res bool
+			for _, s := range sources {
+				res = s(&buf) || res
+			}
+
+			for i, b := range buf {
+				(*result)[i] |= b
+			}
+
+			return res
+		}
+	default:
+		panic("invalid integration variant")
+	}
+}

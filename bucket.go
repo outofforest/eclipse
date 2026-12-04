@@ -86,7 +86,7 @@ func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex u
 		labels = append(labels, b.encoders[i].Labels())
 	}
 
-	return OR(startChunkIndex, iv, labels...)
+	return ORLabels(startChunkIndex, iv, labels...)
 }
 
 func (b *bucketFilter[T, U]) buckets(o T) (uint64, uint64, bool) {
