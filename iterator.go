@@ -24,9 +24,9 @@ func (it *iterator) Forward(chunks uint64) {
 	}
 }
 
-func (it *iterator) Next(result []uint64) bool {
+func (it *iterator) Load(result *Chunk) bool {
 	if it.index >= len(it.labels) {
-		clear(result)
+		*result = Chunk{}
 		return false
 	}
 	mask := it.labels[it.index]
@@ -34,7 +34,7 @@ func (it *iterator) Next(result []uint64) bool {
 
 	switch mask {
 	case 0:
-		clear(result)
+		*result = Chunk{}
 		return true
 	case math.MaxUint64:
 		for i := range numOfBits {
@@ -55,7 +55,7 @@ func (it *iterator) Next(result []uint64) bool {
 	}
 }
 
-func (it *iterator) Or(result []uint64) bool {
+func (it *iterator) Or(result *Chunk) bool {
 	if it.index >= len(it.labels) {
 		return false
 	}
@@ -82,9 +82,9 @@ func (it *iterator) Or(result []uint64) bool {
 	}
 }
 
-func (it *iterator) And(result []uint64) bool {
+func (it *iterator) And(result *Chunk) bool {
 	if it.index >= len(it.labels) {
-		clear(result)
+		*result = Chunk{}
 		return false
 	}
 	mask := it.labels[it.index]
@@ -92,7 +92,7 @@ func (it *iterator) And(result []uint64) bool {
 
 	switch mask {
 	case 0:
-		clear(result)
+		*result = Chunk{}
 		return true
 	case math.MaxUint64:
 		for i := range numOfBits {
