@@ -119,6 +119,10 @@ func (or *or[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSourc
 		}
 	}
 
+	if len(sources) == 0 {
+		return nil
+	}
+
 	switch iv {
 	case IntegrationVariantDirect, IntegrationVariantOR:
 		return func(result *Chunk) bool {
@@ -179,6 +183,10 @@ func (and *and[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSou
 			sources = append(sources, s)
 			iv2 = IntegrationVariantAND
 		}
+	}
+
+	if len(sources) == 0 {
+		return nil
 	}
 
 	switch iv {
