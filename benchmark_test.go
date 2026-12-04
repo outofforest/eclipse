@@ -119,9 +119,11 @@ func BenchmarkMatcher(b *testing.B) {
 		m.Add(i)
 	}
 
+	itf := m.Match(0)
+
 	b.ResetTimer()
 	for range b.N {
-		it := m.Match(0, 0)
+		it := itf(0)
 		for {
 			_, ok := it()
 			if !ok {
