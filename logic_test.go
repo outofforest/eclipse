@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestOR(t *testing.T) {
+func TestORDirect(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -15,7 +15,7 @@ func TestOR(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(0, l1, l2, l3)
+	or := OR(0, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(or(result))
@@ -64,7 +64,7 @@ func TestORForward1(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(1, l1, l2, l3)
+	or := OR(1, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(or(result))
@@ -102,7 +102,7 @@ func TestORForward2(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(2, l1, l2, l3)
+	or := OR(2, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(or(result))
@@ -129,14 +129,14 @@ func TestORForward3(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := OR(3, l1, l2, l3)
+	or := OR(3, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.False(or(result))
 	requireT.Equal(zeros, result)
 }
 
-func TestAnd(t *testing.T) {
+func TestAndDirect(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -145,7 +145,7 @@ func TestAnd(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(0, l1, l2, l3)
+	and := AND(0, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(result))
@@ -187,7 +187,7 @@ func TestAndForward1(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(1, l1, l2, l3)
+	and := AND(1, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(result))
@@ -218,7 +218,7 @@ func TestAndForward2(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(2, l1, l2, l3)
+	and := AND(2, IntegrationVariantDirect, l1, l2, l3)
 	result := newResult()
 
 	requireT.True(and(result))
@@ -238,94 +238,9 @@ func TestAndForward3(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := AND(3, l1, l2, l3)
+	and := AND(3, IntegrationVariantDirect, l1, l2, l3)
 
 	result := newResult()
 	requireT.False(and(result))
-	requireT.Equal(zeros, result)
-}
-
-func TestCombine(t *testing.T) {
-	t.Parallel()
-
-	requireT := require.New(t)
-
-	l1 := Direct(0, []uint64{0b11, 0b1110, 0b1101, 0b1, 0b1011, 0b1, 0b1111})
-	l2 := Direct(0, []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1111})
-	l3 := Direct(0, []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110})
-
-	and := Combine(l1, l2, l3)
-	result := newResult()
-
-	requireT.True(and(result))
-	requireT.Equal(
-		[]uint64{
-			0b1000, 0b0001, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-		},
-		result,
-	)
-
-	requireT.True(and(result))
-	requireT.Equal(
-		[]uint64{
-			0b0010, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-		},
-		result,
-	)
-
-	requireT.True(and(result))
-	requireT.Equal(zeros, result)
-
-	requireT.False(and(result))
-	requireT.Equal(zeros, result)
-}
-
-func TestCombineAll(t *testing.T) {
-	t.Parallel()
-
-	requireT := require.New(t)
-
-	l1 := []uint64{0b11, 0b0001, 0b0010, 0b1, 0b0100}
-	l2 := []uint64{0b11, 0b0010, 0b0110, 0b1, 0b1000}
-	l3 := []uint64{0b11, 0b0100, 0b1010, 0b1, 0b0001, 0b1, 0b1111}
-	l4 := []uint64{0b11, 0b1010, 0b1110, 0b1, 0b1000}
-	l5 := []uint64{0b11, 0b1111, 0b0101, 0b1, 0b1101}
-	l6 := []uint64{0b11, 0b1111, 0b1110, 0b1, 0b1100}
-
-	filter := Combine(OR(0, l1, l2), OR(0, l3, l4), AND(0, l5, l6))
-	result := newResult()
-
-	requireT.True(filter(result))
-	requireT.Equal(
-		[]uint64{
-			0b0010, 0b0100, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-		},
-		result,
-	)
-
-	requireT.True(filter(result))
-	requireT.Equal(
-		[]uint64{
-			0b1000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-		},
-		result,
-	)
-
-	requireT.True(filter(result))
-	requireT.Equal(zeros, result)
-
-	requireT.False(filter(result))
 	requireT.Equal(zeros, result)
 }

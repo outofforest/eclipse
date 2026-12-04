@@ -3,7 +3,7 @@ package eclipse
 // Filter provides bit filter for specific criterion.
 type Filter[T any] interface {
 	Add(o T)
-	Match(o T, startIndex uint64) LabelSource
+	Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource
 }
 
 // Matcher matches records against filters.
@@ -38,20 +38,17 @@ func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
 	return func(offset uint64) IteratorFunc {
 		startChunkIndex := offset / (numOfBits * numOfBits)
 		sources := make([]LabelSource, 0, len(m.filters))
+
+		iv := IntegrationVariantDirect
 		for _, f := range m.filters {
-			if s := f.Match(o, startChunkIndex); s != nil {
+			if s := f.Match(o, iv, startChunkIndex); s != nil {
 				sources = append(sources, s)
+				iv = IntegrationVariantAND
 			}
 		}
 
-		var s LabelSource
-		switch len(sources) {
-		case 0:
+		if len(sources) == 0 {
 			return nil
-		case 1:
-			s = sources[0]
-		default:
-			s = Combine(sources...)
 		}
 
 		labels := make([]uint64, numOfBits)
@@ -60,7 +57,12 @@ func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
 			for {
 				if offset%(numOfBits*numOfBits) == 0 || !initialized {
 					initialized = true
-					if !s(labels) {
+
+					var res bool
+					for _, s := range sources {
+						res = s(labels) || res
+					}
+					if !res {
 						return 0, false
 					}
 				}
