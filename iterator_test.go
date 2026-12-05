@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestIteratorNextEmpty(t *testing.T) {
+func TestIteratorLoadEmpty(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -18,7 +18,7 @@ func TestIteratorNextEmpty(t *testing.T) {
 	requireT.Zero(result)
 }
 
-func TestIteratorNextOneChunk1(t *testing.T) {
+func TestIteratorLoadOneChunk1(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -43,7 +43,7 @@ func TestIteratorNextOneChunk1(t *testing.T) {
 	requireT.Zero(result)
 }
 
-func TestIteratorNextOneChunk2(t *testing.T) {
+func TestIteratorLoadOneChunk2(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -68,7 +68,7 @@ func TestIteratorNextOneChunk2(t *testing.T) {
 	requireT.Zero(result)
 }
 
-func TestIteratorNextOneEmptyChunk(t *testing.T) {
+func TestIteratorLoadOneEmptyChunk(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -96,7 +96,7 @@ func TestIteratorNextOneEmptyChunk(t *testing.T) {
 	requireT.Zero(result)
 }
 
-func TestIteratorNextTwoEmptyChunks(t *testing.T) {
+func TestIteratorLoadTwoEmptyChunks(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
@@ -127,7 +127,7 @@ func TestIteratorNextTwoEmptyChunks(t *testing.T) {
 	requireT.Zero(result)
 }
 
-func TestIteratorNextMix(t *testing.T) {
+func TestIteratorLoadMix(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
