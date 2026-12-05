@@ -1,5 +1,10 @@
 package eclipse
 
+import (
+	"slices"
+	"sort"
+)
+
 // ValueRangeFunc is the function returning range of value.
 type ValueRangeFunc[T any, U Bucketable] func(o T) *Range[U]
 
@@ -31,75 +36,98 @@ type Bucketable interface {
 
 var _ Filter[struct{}] = &bucketFilter[struct{}, int]{}
 
+type bucket[U Bucketable] struct {
+	from    U
+	encoder *encoder
+}
+
 type bucketFilter[T any, U Bucketable] struct {
-	minMax         Range[U]
+	step           U
 	valueRangeFunc ValueRangeFunc[T, U]
-	bucketFactor   float64
-	maxBucketIndex uint64
-	encoders       []*encoder
+	buckets        []bucket[U]
 	index          uint64
 }
 
 // NewBucketFilter creates new bucket filter.
 func NewBucketFilter[T any, U Bucketable](
-	numOfBuckets uint64,
-	minMax Range[U],
+	step U,
 	valueRangeFunc ValueRangeFunc[T, U],
 ) Filter[T] {
-	bf := &bucketFilter[T, U]{
-		minMax:         minMax,
+	return &bucketFilter[T, U]{
+		step:           step,
 		valueRangeFunc: valueRangeFunc,
-		bucketFactor:   float64(numOfBuckets) / float64(minMax.To-minMax.From),
-		maxBucketIndex: numOfBuckets - 1,
-		encoders:       make([]*encoder, numOfBuckets),
 	}
-
-	for i := range numOfBuckets {
-		bf.encoders[i] = newEncoder()
-	}
-
-	return bf
 }
 
 func (b *bucketFilter[T, U]) Add(o T) {
-	minBucket, maxBucket, ok := b.buckets(o)
-	if ok {
-		for i := minBucket; i <= maxBucket; i++ {
-			b.encoders[i].Set(b.index)
+	value := b.valueRangeFunc(o)
+	if value == nil {
+		return
+	}
+
+	from := U(uint64(value.From/b.step)) * b.step
+
+	i := sort.Search(len(b.buckets), func(i int) bool {
+		return b.buckets[i].from >= from
+	})
+
+	switch {
+	case i == len(b.buckets):
+		if i == 0 {
+			b.buckets = append(b.buckets, bucket[U]{
+				from:    from,
+				encoder: newEncoder(),
+			})
+		} else {
+			b.buckets = append(b.buckets, bucket[U]{
+				from:    from,
+				encoder: b.buckets[i-1].encoder.Clone(),
+			})
+		}
+	case b.buckets[i].from > from:
+		b.buckets = slices.Grow(b.buckets, 1)
+		copy(b.buckets[i+1:], b.buckets[i:])
+
+		if i == 0 {
+			b.buckets[i] = bucket[U]{
+				from:    from,
+				encoder: newEncoder(),
+			}
+		} else {
+			b.buckets[i] = bucket[U]{
+				from:    from,
+				encoder: b.buckets[i-1].encoder.Clone(),
+			}
 		}
 	}
+
+	for _, bucket := range b.buckets[i:] {
+		bucket.encoder.Set(b.index)
+	}
+
 	b.index++
 }
 
 func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex uint64) LabelSource {
-	minBucket, maxBucket, ok := b.buckets(o)
-	if !ok {
+	value := b.valueRangeFunc(o)
+	if value == nil {
 		return nil
 	}
-
-	if minBucket == maxBucket {
-		return Direct(startChunkIndex, iv, b.encoders[minBucket].Labels())
+	from := U(uint64(value.From/b.step)) * b.step
+	iStart := sort.Search(len(b.buckets), func(i int) bool {
+		return b.buckets[i].from >= from
+	})
+	if iStart == len(b.buckets) || b.buckets[iStart].from > value.To {
+		return Direct(startChunkIndex, iv, []uint64{})
 	}
 
-	labels := make([][]uint64, 0, maxBucket-minBucket+1)
-	for i := minBucket; i <= maxBucket; i++ {
-		labels = append(labels, b.encoders[i].Labels())
+	iEnd := iStart + 1
+	for ; iEnd < len(b.buckets) && b.buckets[iEnd].from <= value.To; iEnd++ {
 	}
 
-	return ORLabels(startChunkIndex, iv, labels...)
-}
-
-func (b *bucketFilter[T, U]) buckets(o T) (uint64, uint64, bool) {
-	valueRange := b.valueRangeFunc(o)
-	if valueRange == nil {
-		return 0, 0, false
+	if iStart == 0 {
+		return Direct(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels())
 	}
 
-	from := max(valueRange.From, b.minMax.From)
-	to := max(valueRange.To, b.minMax.From)
-
-	minBucket := min(uint64(float64(from-b.minMax.From)*b.bucketFactor), b.maxBucketIndex)
-	maxBucket := min(uint64(float64(to-b.minMax.From)*b.bucketFactor), b.maxBucketIndex)
-
-	return minBucket, maxBucket, true
+	return ANDNOTLabels(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels(), b.buckets[iStart-1].encoder.Labels())
 }

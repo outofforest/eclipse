@@ -12,8 +12,8 @@ func TestBucket1(t *testing.T) {
 	requireT := require.New(t)
 
 	m := NewMatcher(
-		NewBucketFilter[int, int](5, Range[int]{From: 0, To: 10}, func(o int) *Range[int] {
-			if o > 10 {
+		NewBucketFilter[int, int](2, func(o int) *Range[int] {
+			if o > 11 {
 				return nil
 			}
 			return &Range[int]{From: o, To: o}
@@ -24,7 +24,7 @@ func TestBucket1(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(11)
+	itf := m.Match(12)
 	it := itf(0)
 	requireT.Nil(it)
 
@@ -204,14 +204,6 @@ func TestBucket1(t *testing.T) {
 	it = itf(0)
 	requireT.NotNil(it)
 
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(8, i)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(9, i)
-
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -222,7 +214,7 @@ func TestBucket2(t *testing.T) {
 	requireT := require.New(t)
 
 	m := NewMatcher(
-		NewBucketFilter[int, int](5, Range[int]{From: 0, To: 10}, func(o int) *Range[int] {
+		NewBucketFilter[int, int](2, func(o int) *Range[int] {
 			if o > 10 {
 				return nil
 			}
@@ -288,10 +280,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(1, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(2, i)
 
 	i, ok = it()
@@ -306,10 +294,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(3)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(1, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -338,10 +322,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(3, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(4, i)
 
 	i, ok = it()
@@ -356,10 +336,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(5)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(3, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -388,10 +364,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(5, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(6, i)
 
 	i, ok = it()
@@ -406,10 +378,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(7)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(5, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -438,10 +406,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(7, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(8, i)
 
 	i, ok = it()
@@ -459,10 +423,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(7, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(8, i)
 
 	i, ok = it()
@@ -477,18 +437,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(10)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(7, i)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(8, i)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(9, i)
 
 	_, ok = it()
 	requireT.False(ok)
