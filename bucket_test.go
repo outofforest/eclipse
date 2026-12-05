@@ -6,17 +6,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestBucket1(t *testing.T) {
+func TestBucketPoints(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
 
 	m := NewMatcher(
-		NewBucketFilter[int, int](5, Range[int]{From: 0, To: 10}, func(o int) *Range[int] {
-			if o > 10 {
+		NewBucketFilter[int, int](2, func(o int) *Range[int] {
+			if o > 11 {
 				return nil
 			}
-			return &Range[int]{From: o, To: o}
+			return new(Point[int](o))
 		}),
 	)
 
@@ -24,7 +24,7 @@ func TestBucket1(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(11)
+	itf := m.Match(12)
 	it := itf(0)
 	requireT.Nil(it)
 
@@ -203,30 +203,22 @@ func TestBucket1(t *testing.T) {
 	itf = m.Match(10)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(8, i)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(9, i)
 
 	_, ok = it()
 	requireT.False(ok)
 }
 
-func TestBucket2(t *testing.T) {
+func TestBucketRanges(t *testing.T) {
 	t.Parallel()
 
 	requireT := require.New(t)
 
 	m := NewMatcher(
-		NewBucketFilter[int, int](5, Range[int]{From: 0, To: 10}, func(o int) *Range[int] {
+		NewBucketFilter[int, int](2, func(o int) *Range[int] {
 			if o > 10 {
 				return nil
 			}
-			return &Range[int]{From: o, To: o + 1}
+			return new(FromTo[int](o, o+1))
 		}),
 	)
 
@@ -288,10 +280,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(1, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(2, i)
 
 	i, ok = it()
@@ -306,10 +294,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(3)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(1, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -338,10 +322,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(3, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(4, i)
 
 	i, ok = it()
@@ -356,10 +336,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(5)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(3, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -388,10 +364,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(5, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(6, i)
 
 	i, ok = it()
@@ -406,10 +378,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(7)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(5, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -438,10 +406,6 @@ func TestBucket2(t *testing.T) {
 
 	i, ok = it()
 	requireT.True(ok)
-	requireT.EqualValues(7, i)
-
-	i, ok = it()
-	requireT.True(ok)
 	requireT.EqualValues(8, i)
 
 	i, ok = it()
@@ -456,10 +420,6 @@ func TestBucket2(t *testing.T) {
 	itf = m.Match(9)
 	it = itf(0)
 	requireT.NotNil(it)
-
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(7, i)
 
 	i, ok = it()
 	requireT.True(ok)
@@ -478,18 +438,504 @@ func TestBucket2(t *testing.T) {
 	it = itf(0)
 	requireT.NotNil(it)
 
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(7, i)
+	_, ok = it()
+	requireT.False(ok)
+}
 
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(8, i)
+func TestBucketHoles(t *testing.T) {
+	t.Parallel()
 
-	i, ok = it()
-	requireT.True(ok)
-	requireT.EqualValues(9, i)
+	requireT := require.New(t)
+
+	m := NewMatcher(
+		NewBucketFilter[Range[int], int](2, func(o Range[int]) *Range[int] {
+			return &o
+		}),
+	)
+
+	m.Add(Point[int](2))
+	m.Add(Point[int](4))
+	m.Add(Point[int](8))
+	m.Add(Point[int](10))
+
+	// =======
+
+	itf := m.Match(Point[int](0))
+	it := itf(0)
+	requireT.NotNil(it)
+
+	_, ok := it()
+	requireT.False(ok)
+
+	// =======
+
+	itf = m.Match(Point[int](1))
+	it = itf(0)
+	requireT.NotNil(it)
 
 	_, ok = it()
 	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](2))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok := it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](3))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](4))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](5))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](6))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](7))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](8))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(Point[int](9))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	_, ok = it()
+	requireT.False(ok)
+}
+
+func TestBucketBiggerRanges(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	m := NewMatcher(
+		NewBucketFilter[Range[int], int](3, func(o Range[int]) *Range[int] {
+			return &o
+		}),
+	)
+
+	// range 1
+	m.Add(Point[int](3))
+	// range 2
+	m.Add(Point[int](6))
+	m.Add(Point[int](7))
+	// range 4
+	m.Add(Point[int](12))
+	m.Add(Point[int](14))
+
+	// =======
+
+	itf := m.Match(FromTo[int](1, 2))
+	it := itf(0)
+	requireT.NotNil(it)
+
+	_, ok := it()
+	requireT.False(ok)
+
+	itf = m.Match(FromTo[int](15, 16))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](2, 3))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok := it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](2, 5))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](2, 6))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](9, 12))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](6, 14))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](5, 14))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](9, 15))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	_, ok = it()
+	requireT.False(ok)
+}
+
+func TestBucketOutOfOrder(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	m := NewMatcher(
+		NewBucketFilter[Range[int], int](3, func(o Range[int]) *Range[int] {
+			return &o
+		}),
+	)
+
+	m.Add(Point[int](12))
+	m.Add(Point[int](3))
+	m.Add(Point[int](15))
+	m.Add(Point[int](6))
+	m.Add(Point[int](7))
+	m.Add(Point[int](14))
+
+	// =======
+
+	itf := m.Match(FromTo[int](1, 2))
+	it := itf(0)
+	requireT.NotNil(it)
+
+	_, ok := it()
+	requireT.False(ok)
+
+	itf = m.Match(FromTo[int](9, 11))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	itf = m.Match(FromTo[int](18, 19))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](2, 3))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok := it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](2, 5))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](2, 6))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](9, 12))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(5, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](6, 14))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(5, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](5, 14))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(4, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(5, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](9, 15))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(5, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
+	// =========
+
+	itf = m.Match(FromTo[int](15, 16))
+	it = itf(0)
+	requireT.NotNil(it)
+
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+
+	_, ok = it()
+	requireT.False(ok)
+
 }
