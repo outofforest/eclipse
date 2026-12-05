@@ -112,3 +112,30 @@ func (it *iterator) And(result *Chunk) bool {
 		return true
 	}
 }
+
+func (it *iterator) AndNot(result *Chunk) bool {
+	if it.index >= len(it.labels) {
+		return false
+	}
+	mask := it.labels[it.index]
+	it.index++
+
+	switch mask {
+	case 0:
+		return true
+	case math.MaxUint64:
+		for i := range numOfBits {
+			result[i] &= ^it.labels[it.index]
+			it.index++
+		}
+		return true
+	default:
+		for i := range numOfBits {
+			if mask&(1<<i) != 0 {
+				result[i] &= ^it.labels[it.index]
+				it.index++
+			}
+		}
+		return true
+	}
+}
