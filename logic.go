@@ -37,7 +37,7 @@ func Direct(startChunkIndex uint64, iv IntegrationVariant, labels []uint64) Labe
 	}
 }
 
-// ORLabels computes logical ORLabels of labels.
+// ORLabels computes logical OR of labels.
 func ORLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
@@ -88,7 +88,7 @@ func ORLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) Lab
 	}
 }
 
-// ANDLabels computes logical ANDLabels of labels.
+// ANDLabels computes logical AND of labels.
 func ANDLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
@@ -130,6 +130,53 @@ func ANDLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) La
 			var res bool
 			for _, it := range its {
 				res = it.And(result) || res
+			}
+			return res
+		}
+	default:
+		panic("invalid integration variant")
+	}
+}
+
+// ANDNotLabels computes logical AND with negation of labels.
+func ANDNotLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
+	its := make([]*iterator, len(ls))
+	for i, l := range ls {
+		its[i] = newIterator(l)
+		its[i].Forward(startChunkIndex)
+	}
+
+	it0 := its[0]
+	its = its[1:]
+
+	switch iv {
+	case IntegrationVariantDirect:
+		return func(result *Chunk) bool {
+			res := it0.Load(result)
+			for _, it := range its {
+				res = it.AndNot(result) || res
+			}
+			return res
+		}
+	case IntegrationVariantOR:
+		var buf Chunk
+		return func(result *Chunk) bool {
+			res := it0.Load(&buf)
+			for _, it := range its {
+				res = it.AndNot(&buf) || res
+			}
+
+			for i, b := range buf {
+				(*result)[i] |= b
+			}
+
+			return res
+		}
+	case IntegrationVariantAND:
+		return func(result *Chunk) bool {
+			res := it0.And(result)
+			for _, it := range its {
+				res = it.AndNot(result) || res
 			}
 			return res
 		}
