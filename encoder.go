@@ -1,6 +1,8 @@
 package eclipse
 
 import (
+	"slices"
+
 	"github.com/pkg/errors"
 )
 
@@ -44,4 +46,14 @@ func (e *encoder) Set(index uint64) {
 		e.labels[len(e.labels)-1] |= 1 << bitIndex
 	}
 	e.numOfBits = index + 1
+}
+
+func (e *encoder) Clone() *encoder {
+	return &encoder{
+		labels:     slices.Clone(e.labels),
+		numOfMasks: e.numOfMasks,
+		numOfItems: e.numOfItems,
+		numOfBits:  e.numOfBits,
+		maskIndex:  e.maskIndex,
+	}
 }
