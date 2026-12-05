@@ -2,7 +2,6 @@
 package eclipse
 
 import (
-	"math"
 	"testing"
 
 	"github.com/stretchr/testify/require"
