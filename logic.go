@@ -138,8 +138,8 @@ func ANDLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) La
 	}
 }
 
-// ANDNotLabels computes logical AND with negation of labels.
-func ANDNotLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
+// ANDNOTLabels computes logical AND with negation of labels.
+func ANDNOTLabels(startChunkIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource {
 	its := make([]*iterator, len(ls))
 	for i, l := range ls {
 		its[i] = newIterator(l)
