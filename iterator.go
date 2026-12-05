@@ -139,22 +139,3 @@ func (it *iterator) AndNot(result *Chunk) bool {
 		return true
 	}
 }
-
-var ones = Chunk{
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-	math.MaxUint64, math.MaxUint64, math.MaxUint64, math.MaxUint64,
-}
