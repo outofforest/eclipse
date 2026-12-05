@@ -113,6 +113,37 @@ func (it *iterator) Or(result *Chunk) bool {
 	}
 }
 
+func (it *iterator) OrNot(result *Chunk) bool {
+	if it.index >= len(it.labels) {
+		*result = ones
+		return false
+	}
+	mask := it.labels[it.index]
+	it.index++
+
+	switch mask {
+	case 0:
+		*result = ones
+		return true
+	case math.MaxUint64:
+		for i := range numOfBits {
+			result[i] |= ^it.labels[it.index]
+			it.index++
+		}
+		return true
+	default:
+		for i := range numOfBits {
+			if mask&(1<<i) == 0 {
+				result[i] = math.MaxUint64
+			} else {
+				result[i] |= ^it.labels[it.index]
+				it.index++
+			}
+		}
+		return true
+	}
+}
+
 func (it *iterator) And(result *Chunk) bool {
 	if it.index >= len(it.labels) {
 		*result = Chunk{}
