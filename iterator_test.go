@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const m = math.MaxUint64
-
 func TestIteratorLoadEmpty(t *testing.T) {
 	t.Parallel()
 

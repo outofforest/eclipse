@@ -937,5 +937,4 @@ func TestBucketOutOfOrder(t *testing.T) {
 
 	_, ok = it()
 	requireT.False(ok)
-
 }
