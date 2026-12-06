@@ -121,9 +121,12 @@ func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex u
 	for ; iEnd < len(b.buckets) && b.buckets[iEnd].from <= value.To; iEnd++ {
 	}
 
-	if iStart == 0 {
+	switch {
+	case iStart == 0 && iEnd == len(b.buckets):
+		return nil
+	case iStart == 0:
 		return Direct(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels())
+	default:
+		return ANDNOTLabels(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels(), b.buckets[iStart-1].encoder.Labels())
 	}
-
-	return ANDNOTLabels(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels(), b.buckets[iStart-1].encoder.Labels())
 }
