@@ -966,7 +966,7 @@ func TestBucketLowBound(t *testing.T) {
 	requireT.True(ok)
 	requireT.EqualValues(5, i)
 
-	i, ok = it()
+	_, ok = it()
 	requireT.False(ok)
 
 	// =========
