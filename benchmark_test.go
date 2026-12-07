@@ -90,7 +90,7 @@ func BenchmarkMatcher(b *testing.B) {
 
 	b.ResetTimer()
 	for range b.N {
-		it := itf(0)
+		it := itf(0, 0)
 		for {
 			_, ok := it()
 			if !ok {

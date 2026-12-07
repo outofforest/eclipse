@@ -25,13 +25,13 @@ func TestBucketPoints(t *testing.T) {
 	}
 
 	itf := m.Match(12)
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.Nil(it)
 
 	// ====
 
 	itf = m.Match(0)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -48,7 +48,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(1)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -65,7 +65,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(2)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -82,7 +82,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(3)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -99,7 +99,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(4)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -116,7 +116,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(5)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -133,7 +133,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(6)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -150,7 +150,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(7)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -167,7 +167,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(8)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -184,7 +184,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(9)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -201,7 +201,7 @@ func TestBucketPoints(t *testing.T) {
 	// ====
 
 	itf = m.Match(10)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -227,13 +227,13 @@ func TestBucketRanges(t *testing.T) {
 	}
 
 	itf := m.Match(11)
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.Nil(it)
 
 	// ====
 
 	itf = m.Match(0)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -250,7 +250,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(1)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -275,7 +275,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(2)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -292,7 +292,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(3)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -317,7 +317,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(4)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -334,7 +334,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(5)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -359,7 +359,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(6)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -376,7 +376,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(7)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -401,7 +401,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(8)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -418,7 +418,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(9)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -435,7 +435,7 @@ func TestBucketRanges(t *testing.T) {
 	// ====
 
 	itf = m.Match(10)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -461,7 +461,7 @@ func TestBucketHoles(t *testing.T) {
 	// =======
 
 	itf := m.Match(Point[int](0))
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok := it()
@@ -470,7 +470,7 @@ func TestBucketHoles(t *testing.T) {
 	// =======
 
 	itf = m.Match(Point[int](1))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -479,7 +479,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](2))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -492,7 +492,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](3))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -505,7 +505,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](4))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -518,7 +518,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](5))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -531,7 +531,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](6))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -540,7 +540,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](7))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -549,7 +549,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](8))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -562,7 +562,7 @@ func TestBucketHoles(t *testing.T) {
 	// =========
 
 	itf = m.Match(Point[int](9))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -596,14 +596,14 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =======
 
 	itf := m.Match(FromTo[int](1, 2))
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok := it()
 	requireT.False(ok)
 
 	itf = m.Match(FromTo[int](15, 16))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -612,7 +612,7 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](2, 3))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -625,7 +625,7 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](2, 5))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -638,7 +638,7 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](2, 6))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -659,7 +659,7 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](9, 12))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -676,7 +676,7 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](6, 14))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -701,13 +701,13 @@ func TestBucketBiggerRanges(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](5, 14))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.Nil(it)
 
 	// =========
 
 	itf = m.Match(FromTo[int](9, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -743,21 +743,21 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =======
 
 	itf := m.Match(FromTo[int](1, 2))
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok := it()
 	requireT.False(ok)
 
 	itf = m.Match(FromTo[int](9, 11))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
 	requireT.False(ok)
 
 	itf = m.Match(FromTo[int](18, 19))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	_, ok = it()
@@ -766,7 +766,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](2, 3))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -779,7 +779,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](2, 5))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -792,7 +792,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](2, 6))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -813,7 +813,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](9, 12))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -830,7 +830,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](6, 14))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -855,7 +855,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](5, 14))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -884,7 +884,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](9, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -905,7 +905,7 @@ func TestBucketOutOfOrder(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](15, 16))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -937,13 +937,13 @@ func TestBucketLowBound(t *testing.T) {
 	// =========
 
 	itf := m.Match(FromTo[int](3, 15))
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.Nil(it)
 
 	// =========
 
 	itf = m.Match(FromTo[int](6, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -972,7 +972,7 @@ func TestBucketLowBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](7, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1001,7 +1001,7 @@ func TestBucketLowBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](12, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1022,7 +1022,7 @@ func TestBucketLowBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](14, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1043,7 +1043,7 @@ func TestBucketLowBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](15, 15))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1075,13 +1075,13 @@ func TestBucketHighBound(t *testing.T) {
 	// =========
 
 	itf := m.Match(FromTo[int](3, 15))
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.Nil(it)
 
 	// =========
 
 	itf = m.Match(FromTo[int](3, 14))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()
@@ -1110,7 +1110,7 @@ func TestBucketHighBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](3, 12))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1139,7 +1139,7 @@ func TestBucketHighBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](3, 7))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1160,7 +1160,7 @@ func TestBucketHighBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](3, 6))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
@@ -1181,7 +1181,7 @@ func TestBucketHighBound(t *testing.T) {
 	// =========
 
 	itf = m.Match(FromTo[int](3, 3))
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok = it()
