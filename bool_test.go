@@ -22,11 +22,11 @@ func TestBool(t *testing.T) {
 	}
 
 	itf := m.Match(1)
-	it := itf(0)
+	it := itf(0, 0)
 	requireT.Nil(it)
 
 	itf = m.Match(0)
-	it = itf(0)
+	it = itf(0, 0)
 	requireT.NotNil(it)
 
 	i, ok := it()

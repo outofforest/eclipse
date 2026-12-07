@@ -30,12 +30,13 @@ type (
 	IteratorFunc func() (uint64, bool)
 
 	// IteratorFactoryFunc defines function returning iterator starting at provided offset.
-	IteratorFactoryFunc func(offset uint64) IteratorFunc
+	IteratorFactoryFunc func(shift, offset uint64) IteratorFunc
 )
 
 // Match finds records matching provided criteria.
 func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
-	return func(offset uint64) IteratorFunc {
+	return func(shift, offset uint64) IteratorFunc {
+		offset += shift
 		startChunkIndex := offset / (numOfBits * numOfBits)
 		sources := make([]LabelSource, 0, len(m.filters))
 
@@ -77,7 +78,7 @@ func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
 					}
 					if l&mask != 0 {
 						offset += bit - startBit + 1
-						return offset - 1, true
+						return offset - shift - 1, true
 					}
 				}
 			}

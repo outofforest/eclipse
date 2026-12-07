@@ -24,7 +24,7 @@ func TestMatcherIteratorHighDensity(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(0)
+		it := itf(0, 0)
 		for i := range uint64(numOfRecords / 2) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -53,7 +53,7 @@ func TestMatcherIteratorLowDensity(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(0)
+		it := itf(0, 0)
 		for i := range uint64(numOfRecords/300 + 1) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -82,7 +82,7 @@ func TestMatcherIteratorForward1(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(1)
+		it := itf(0, 1)
 		for i := range uint64(numOfRecords/2 - 1) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -111,7 +111,7 @@ func TestMatcherIteratorForward2(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(2)
+		it := itf(0, 2)
 		for i := range uint64(numOfRecords/2 - 1) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -140,7 +140,7 @@ func TestMatcherIteratorForward4096(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(4096)
+		it := itf(0, 4096)
 		for i := range uint64((numOfRecords - 4096) / 2) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -169,7 +169,7 @@ func TestMatcherIteratorForward4160(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(4160)
+		it := itf(0, 4160)
 		for i := range uint64((numOfRecords - 4160) / 2) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -198,7 +198,7 @@ func TestMatcherIteratorForward4161(t *testing.T) {
 	itf := m.Match(0)
 
 	for range 2 {
-		it := itf(4161)
+		it := itf(0, 4161)
 		for i := range uint64((numOfRecords - 4161) / 2) {
 			ii, ok := it()
 			requireT.True(ok)
@@ -207,6 +207,84 @@ func TestMatcherIteratorForward4161(t *testing.T) {
 		_, ok := it()
 		requireT.False(ok)
 	}
+}
+
+func TestMatcherIteratorShift(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	m := NewMatcher(
+		NewBoolFilter[int](func(v int) bool {
+			return v%3 == 0
+		}),
+	)
+
+	for i := range 6 {
+		m.Add(i)
+	}
+
+	itf := m.Match(0)
+
+	it := itf(0, 0)
+	i, ok := it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(1, 0)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(2, 0)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(3, 0)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(0, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(4, 0)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(0, 1)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(3, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(1, 1)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(2, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(2, 1)
+	i, ok = it()
+	requireT.True(ok)
+	requireT.EqualValues(1, i)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = itf(3, 1)
+	_, ok = it()
+	requireT.False(ok)
 }
 
 func TestORDirect(t *testing.T) {
