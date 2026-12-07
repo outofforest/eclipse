@@ -25,7 +25,7 @@ func TestEncoderSetPanics(t *testing.T) {
 
 	e := newEncoder()
 
-	e.Set(0)
+	e.Set(1)
 	requireT.Panics(func() {
 		e.Set(0)
 	})
@@ -91,6 +91,54 @@ func TestEncoderSetBeginning(t *testing.T) {
 
 	e.Set(65)
 	requireT.Equal([]uint64{0b11, 0xffffffffffffffff, 0b11}, e.Labels())
+}
+
+func TestEncoderSetRepeated(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	e := newEncoder()
+
+	e.Set(0)
+	e.Set(0)
+	requireT.Equal([]uint64{0b1, 0b1}, e.Labels())
+
+	e.Set(1)
+	e.Set(1)
+	requireT.Equal([]uint64{0b1, 0b11}, e.Labels())
+
+	e.Set(2)
+	e.Set(2)
+	requireT.Equal([]uint64{0b1, 0b111}, e.Labels())
+
+	e.Set(3)
+	e.Set(3)
+	requireT.Equal([]uint64{0b1, 0b1111}, e.Labels())
+
+	e.Set(4)
+	e.Set(4)
+	requireT.Equal([]uint64{0b1, 0b11111}, e.Labels())
+
+	e.Set(5)
+	e.Set(5)
+	requireT.Equal([]uint64{0b1, 0b111111}, e.Labels())
+
+	e.Set(6)
+	e.Set(6)
+	requireT.Equal([]uint64{0b1, 0b1111111}, e.Labels())
+
+	e.Set(7)
+	e.Set(7)
+	requireT.Equal([]uint64{0b1, 0b11111111}, e.Labels())
+
+	e.Set(8)
+	e.Set(8)
+	requireT.Equal([]uint64{0b1, 0b111111111}, e.Labels())
+
+	e.Set(9)
+	e.Set(9)
+	requireT.Equal([]uint64{0b1, 0b1111111111}, e.Labels())
 }
 
 func TestEncoderSetBeginningWithHoles(t *testing.T) {

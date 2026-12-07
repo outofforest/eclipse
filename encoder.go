@@ -25,6 +25,10 @@ func (e *encoder) Labels() []uint64 {
 }
 
 func (e *encoder) Set(index uint64) {
+	if index+1 == e.numOfBits {
+		return
+	}
+
 	if index < e.numOfBits {
 		panic(errors.New("index is in the past"))
 	}
