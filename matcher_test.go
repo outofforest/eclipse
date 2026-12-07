@@ -771,6 +771,531 @@ func TestANDForward3(t *testing.T) {
 	requireT.Zero(result)
 }
 
+func TestRepeatANDDirect(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	rand := RepeatAND[[]int](
+		NewDictionaryFilter[[]int, int](func(o []int) []int {
+			return o
+		}, ORLabels),
+	)
+
+	rand.Add([][]int{{1, 2, 3, 4}})
+	rand.Add([][]int{{2, 3, 4, 5}})
+	rand.Add([][]int{{3, 4, 5, 6}})
+	rand.Add([][]int{{4, 5, 6, 7}})
+
+	result := Chunk{0b0101}
+	it := rand.Match([][]int{
+		{1},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0011}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1110}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1000}, result)
+
+	// ===============
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{1, 2},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0011}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2, 3},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3, 4},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4, 5},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5, 6},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1110}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6, 7},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7, 8},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1000}, result)
+
+	// ===============
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{1, 2},
+		{1},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2, 3},
+		{2},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0011}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3, 4},
+		{3},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4, 5},
+		{4},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5, 6},
+		{5},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1110}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6, 7},
+		{6},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7, 8},
+		{7},
+	}, IntegrationVariantDirect, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1000}, result)
+}
+
+func TestRepeatANDAnd(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	rand := RepeatAND[[]int](
+		NewDictionaryFilter[[]int, int](func(o []int) []int {
+			return o
+		}, ORLabels),
+	)
+
+	rand.Add([][]int{{1, 2, 3, 4}})
+	rand.Add([][]int{{2, 3, 4, 5}})
+	rand.Add([][]int{{3, 4, 5, 6}})
+	rand.Add([][]int{{4, 5, 6, 7}})
+
+	result := Chunk{0b0101}
+	it := rand.Match([][]int{
+		{1},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0000}, result)
+
+	// ===============
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{1, 2},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2, 3},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3, 4},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4, 5},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5, 6},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6, 7},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7, 8},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0000}, result)
+
+	// ===============
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{1, 2},
+		{1},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2, 3},
+		{2},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0001}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3, 4},
+		{3},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4, 5},
+		{4},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5, 6},
+		{5},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6, 7},
+		{6},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0100}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7, 8},
+		{7},
+	}, IntegrationVariantAND, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0000}, result)
+}
+
+func TestRepeatANDOr(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+
+	rand := RepeatAND[[]int](
+		NewDictionaryFilter[[]int, int](func(o []int) []int {
+			return o
+		}, ORLabels),
+	)
+
+	rand.Add([][]int{{1, 2, 3, 4}})
+	rand.Add([][]int{{2, 3, 4, 5}})
+	rand.Add([][]int{{3, 4, 5, 6}})
+	rand.Add([][]int{{4, 5, 6, 7}})
+
+	result := Chunk{0b0101}
+	it := rand.Match([][]int{
+		{1},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1101}, result)
+
+	// ===============
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{1, 2},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2, 3},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3, 4},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4, 5},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5, 6},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6, 7},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7, 8},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1101}, result)
+
+	// ===============
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{1, 2},
+		{1},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{2, 3},
+		{2},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{3, 4},
+		{3},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b0111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{4, 5},
+		{4},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{5, 6},
+		{5},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1111}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{6, 7},
+		{6},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1101}, result)
+
+	result = Chunk{0b0101}
+	it = rand.Match([][]int{
+		{7, 8},
+		{7},
+	}, IntegrationVariantOR, 0)
+	requireT.True(it(&result))
+	requireT.Equal(Chunk{0b1101}, result)
+}
+
 var _ Filter[struct{}] = &directFilter[struct{}]{}
 
 type directFilter[T any] struct {
