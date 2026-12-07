@@ -217,3 +217,68 @@ func (and *and[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSou
 		panic("invalid integration variant")
 	}
 }
+
+var _ Filter[[]struct{}] = &repeatAnd[struct{}]{}
+
+type repeatAnd[T any] struct {
+	filter Filter[T]
+}
+
+// RepeatAND creates filter which executes subfilter for each item in slice and combines results using AND logic.
+func RepeatAND[T any](filter Filter[T]) Filter[[]T] {
+	return &repeatAnd[T]{
+		filter: filter,
+	}
+}
+
+func (ra *repeatAnd[T]) Add(os []T) {
+	for _, o := range os {
+		ra.filter.Add(o)
+	}
+}
+
+func (ra *repeatAnd[T]) Match(os []T, iv IntegrationVariant, startIndex uint64) LabelSource {
+	sources := make([]LabelSource, 0, len(os))
+
+	iv2 := iv
+	if iv == IntegrationVariantOR {
+		iv2 = IntegrationVariantDirect
+	}
+	for _, o := range os {
+		if s := ra.filter.Match(o, iv2, startIndex); s != nil {
+			sources = append(sources, s)
+			iv2 = IntegrationVariantAND
+		}
+	}
+
+	if len(sources) == 0 {
+		return nil
+	}
+
+	switch iv {
+	case IntegrationVariantDirect, IntegrationVariantAND:
+		return func(result *Chunk) bool {
+			var res bool
+			for _, s := range sources {
+				res = s(result) || res
+			}
+			return res
+		}
+	case IntegrationVariantOR:
+		var buf Chunk
+		return func(result *Chunk) bool {
+			var res bool
+			for _, s := range sources {
+				res = s(&buf) || res
+			}
+
+			for i, b := range buf {
+				(*result)[i] |= b
+			}
+
+			return res
+		}
+	default:
+		panic("invalid integration variant")
+	}
+}
