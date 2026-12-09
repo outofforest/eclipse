@@ -3,26 +3,24 @@ package eclipse
 // Filter provides bit filter for specific criterion.
 type Filter[T any] interface {
 	Add(o T)
-	Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource
+	Match(o T, iv IntegrationVariant) LabelSourceFactory
 }
 
 // Matcher matches records against filters.
 type Matcher[T any] struct {
-	filters []Filter[T]
+	filter Filter[T]
 }
 
 // NewMatcher creates new matcher.
-func NewMatcher[T any](filters ...Filter[T]) *Matcher[T] {
+func NewMatcher[T any](filter Filter[T]) *Matcher[T] {
 	return &Matcher[T]{
-		filters: filters,
+		filter: filter,
 	}
 }
 
 // Add adds record to filters.
 func (m *Matcher[T]) Add(o T) {
-	for _, f := range m.filters {
-		f.Add(o)
-	}
+	m.filter.Add(o)
 }
 
 type (
@@ -34,56 +32,8 @@ type (
 )
 
 // Match finds records matching provided criteria.
-func (m *Matcher[T]) Match(o T) IteratorFactoryFunc {
-	return func(shift, offset uint64) IteratorFunc {
-		offset += shift
-		startChunkIndex := offset / (numOfBits * numOfBits)
-		sources := make([]LabelSource, 0, len(m.filters))
-
-		iv := IntegrationVariantDirect
-		for _, f := range m.filters {
-			if s := f.Match(o, iv, startChunkIndex); s != nil {
-				sources = append(sources, s)
-				iv = IntegrationVariantAND
-			}
-		}
-
-		if len(sources) == 0 {
-			return nil
-		}
-
-		var labels Chunk
-		var initialized bool
-		return func() (uint64, bool) {
-			for {
-				if offset%(numOfBits*numOfBits) == 0 || !initialized {
-					initialized = true
-
-					var res bool
-					for _, s := range sources {
-						res = s(&labels) || res
-					}
-					if !res {
-						return 0, false
-					}
-				}
-
-				l := labels[offset/numOfBits%numOfBits]
-				startBit := offset % numOfBits
-				for bit := startBit; bit < numOfBits; bit++ {
-					mask := uint64(1) << bit
-					if mask > l {
-						offset += numOfBits - startBit
-						break
-					}
-					if l&mask != 0 {
-						offset += bit - startBit + 1
-						return offset - shift - 1, true
-					}
-				}
-			}
-		}
-	}
+func (m *Matcher[T]) Match(o T) LabelSourceFactory {
+	return m.filter.Match(o, IntegrationVariantDirect)
 }
 
 var _ Filter[struct{}] = &or[struct{}]{}
@@ -106,49 +56,51 @@ func (or *or[T]) Add(o T) {
 }
 
 //nolint:dupl
-func (or *or[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource {
-	sources := make([]LabelSource, 0, len(or.filters))
+func (or *or[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
+	return func(startChunkIndex uint64) LabelSource {
+		sources := make([]LabelSource, 0, len(or.filters))
 
-	iv2 := iv
-	if iv == IntegrationVariantAND {
-		iv2 = IntegrationVariantDirect
-	}
-	for _, f := range or.filters {
-		if s := f.Match(o, iv2, startIndex); s != nil {
-			sources = append(sources, s)
-			iv2 = IntegrationVariantOR
+		iv2 := iv
+		if iv == IntegrationVariantAND {
+			iv2 = IntegrationVariantDirect
 		}
-	}
-
-	if len(sources) == 0 {
-		return nil
-	}
-
-	switch iv {
-	case IntegrationVariantDirect, IntegrationVariantOR:
-		return func(result *Chunk) bool {
-			var res bool
-			for _, s := range sources {
-				res = s(result) || res
+		for _, f := range or.filters {
+			if s := f.Match(o, iv2); s != nil {
+				sources = append(sources, s(startChunkIndex))
+				iv2 = IntegrationVariantOR
 			}
-			return res
 		}
-	case IntegrationVariantAND:
-		var buf Chunk
-		return func(result *Chunk) bool {
-			var res bool
-			for _, s := range sources {
-				res = s(&buf) || res
-			}
 
-			for i, b := range buf {
-				(*result)[i] &= b
-			}
-
-			return res
+		if len(sources) == 0 {
+			return nil
 		}
-	default:
-		panic("invalid integration variant")
+
+		switch iv {
+		case IntegrationVariantDirect, IntegrationVariantOR:
+			return func(result *Chunk) bool {
+				var res bool
+				for _, s := range sources {
+					res = s(result) || res
+				}
+				return res
+			}
+		case IntegrationVariantAND:
+			var buf Chunk
+			return func(result *Chunk) bool {
+				var res bool
+				for _, s := range sources {
+					res = s(&buf) || res
+				}
+
+				for i, b := range buf {
+					(*result)[i] &= b
+				}
+
+				return res
+			}
+		default:
+			panic("invalid integration variant")
+		}
 	}
 }
 
@@ -172,49 +124,51 @@ func (and *and[T]) Add(o T) {
 }
 
 //nolint:dupl
-func (and *and[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource {
-	sources := make([]LabelSource, 0, len(and.filters))
+func (and *and[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
+	return func(startChunkIndex uint64) LabelSource {
+		sources := make([]LabelSource, 0, len(and.filters))
 
-	iv2 := iv
-	if iv == IntegrationVariantOR {
-		iv2 = IntegrationVariantDirect
-	}
-	for _, f := range and.filters {
-		if s := f.Match(o, iv2, startIndex); s != nil {
-			sources = append(sources, s)
-			iv2 = IntegrationVariantAND
+		iv2 := iv
+		if iv == IntegrationVariantOR {
+			iv2 = IntegrationVariantDirect
 		}
-	}
-
-	if len(sources) == 0 {
-		return nil
-	}
-
-	switch iv {
-	case IntegrationVariantDirect, IntegrationVariantAND:
-		return func(result *Chunk) bool {
-			var res bool
-			for _, s := range sources {
-				res = s(result) || res
+		for _, f := range and.filters {
+			if s := f.Match(o, iv2); s != nil {
+				sources = append(sources, s(startChunkIndex))
+				iv2 = IntegrationVariantAND
 			}
-			return res
 		}
-	case IntegrationVariantOR:
-		var buf Chunk
-		return func(result *Chunk) bool {
-			var res bool
-			for _, s := range sources {
-				res = s(&buf) || res
-			}
 
-			for i, b := range buf {
-				(*result)[i] |= b
-			}
-
-			return res
+		if len(sources) == 0 {
+			return nil
 		}
-	default:
-		panic("invalid integration variant")
+
+		switch iv {
+		case IntegrationVariantDirect, IntegrationVariantAND:
+			return func(result *Chunk) bool {
+				var res bool
+				for _, s := range sources {
+					res = s(result) || res
+				}
+				return res
+			}
+		case IntegrationVariantOR:
+			var buf Chunk
+			return func(result *Chunk) bool {
+				var res bool
+				for _, s := range sources {
+					res = s(&buf) || res
+				}
+
+				for i, b := range buf {
+					(*result)[i] |= b
+				}
+
+				return res
+			}
+		default:
+			panic("invalid integration variant")
+		}
 	}
 }
 
@@ -237,48 +191,90 @@ func (ra *repeatAnd[T]) Add(os []T) {
 	}
 }
 
-func (ra *repeatAnd[T]) Match(os []T, iv IntegrationVariant, startIndex uint64) LabelSource {
-	sources := make([]LabelSource, 0, len(os))
+func (ra *repeatAnd[T]) Match(os []T, iv IntegrationVariant) LabelSourceFactory {
+	return func(startChunkIndex uint64) LabelSource {
+		sources := make([]LabelSource, 0, len(os))
 
-	iv2 := iv
-	if iv == IntegrationVariantOR {
-		iv2 = IntegrationVariantDirect
-	}
-	for _, o := range os {
-		if s := ra.filter.Match(o, iv2, startIndex); s != nil {
-			sources = append(sources, s)
-			iv2 = IntegrationVariantAND
+		iv2 := iv
+		if iv == IntegrationVariantOR {
+			iv2 = IntegrationVariantDirect
+		}
+		for _, o := range os {
+			if s := ra.filter.Match(o, iv2); s != nil {
+				sources = append(sources, s(startChunkIndex))
+				iv2 = IntegrationVariantAND
+			}
+		}
+
+		if len(sources) == 0 {
+			return nil
+		}
+
+		switch iv {
+		case IntegrationVariantDirect, IntegrationVariantAND:
+			return func(result *Chunk) bool {
+				var res bool
+				for _, s := range sources {
+					res = s(result) || res
+				}
+				return res
+			}
+		case IntegrationVariantOR:
+			var buf Chunk
+			return func(result *Chunk) bool {
+				var res bool
+				for _, s := range sources {
+					res = s(&buf) || res
+				}
+
+				for i, b := range buf {
+					(*result)[i] |= b
+				}
+
+				return res
+			}
+		default:
+			panic("invalid integration variant")
 		}
 	}
+}
 
-	if len(sources) == 0 {
-		return nil
-	}
-
-	switch iv {
-	case IntegrationVariantDirect, IntegrationVariantAND:
-		return func(result *Chunk) bool {
-			var res bool
-			for _, s := range sources {
-				res = s(result) || res
-			}
-			return res
+// Iterator creates iterator factory iterating over matched indexes.
+func Iterator(source LabelSourceFactory) IteratorFactoryFunc {
+	return func(shift, offset uint64) IteratorFunc {
+		if source == nil {
+			return nil
 		}
-	case IntegrationVariantOR:
-		var buf Chunk
-		return func(result *Chunk) bool {
-			var res bool
-			for _, s := range sources {
-				res = s(&buf) || res
-			}
 
-			for i, b := range buf {
-				(*result)[i] |= b
-			}
+		offset += shift
+		startChunkIndex := offset / (numOfBits * numOfBits)
 
-			return res
+		var labels Chunk
+		var initialized bool
+		s := source(startChunkIndex)
+		return func() (uint64, bool) {
+			for {
+				if offset%(numOfBits*numOfBits) == 0 || !initialized {
+					initialized = true
+					if !s(&labels) {
+						return 0, false
+					}
+				}
+
+				l := labels[offset/numOfBits%numOfBits]
+				startBit := offset % numOfBits
+				for bit := startBit; bit < numOfBits; bit++ {
+					mask := uint64(1) << bit
+					if mask > l {
+						offset += numOfBits - startBit
+						break
+					}
+					if l&mask != 0 {
+						offset += bit - startBit + 1
+						return offset - shift - 1, true
+					}
+				}
+			}
 		}
-	default:
-		panic("invalid integration variant")
 	}
 }
