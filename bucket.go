@@ -31,14 +31,15 @@ type Bucketable interface {
 	~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr | ~float32 | ~float64
 }
 
-var _ Filter[struct{}] = &bucketFilter[struct{}, int]{}
+var _ Filter[struct{}] = &BucketFilter[struct{}, int]{}
 
 type bucket[U Bucketable] struct {
 	from    U
 	encoder *encoder
 }
 
-type bucketFilter[T any, U Bucketable] struct {
+// BucketFilter matches buckets of range values.
+type BucketFilter[T any, U Bucketable] struct {
 	step           U
 	valueRangeFunc ValueRangeFunc[T, U]
 	buckets        []bucket[U]
@@ -49,14 +50,14 @@ type bucketFilter[T any, U Bucketable] struct {
 func NewBucketFilter[T any, U Bucketable](
 	step U,
 	valueRangeFunc ValueRangeFunc[T, U],
-) Filter[T] {
-	return &bucketFilter[T, U]{
+) *BucketFilter[T, U] {
+	return &BucketFilter[T, U]{
 		step:           step,
 		valueRangeFunc: valueRangeFunc,
 	}
 }
 
-func (b *bucketFilter[T, U]) Add(o T) {
+func (b *BucketFilter[T, U]) Add(o T) {
 	value := b.valueRangeFunc(o)
 	if value == nil {
 		return
@@ -104,7 +105,7 @@ func (b *bucketFilter[T, U]) Add(o T) {
 	b.index++
 }
 
-func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
+func (b *BucketFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	value := b.valueRangeFunc(o)
 	if value == nil {
 		return nil

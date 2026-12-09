@@ -1,6 +1,7 @@
 package eclipse
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -392,4 +393,57 @@ func TestDictionary2(t *testing.T) {
 
 	_, ok = it()
 	requireT.False(ok)
+}
+
+func TestDictionaryItems(t *testing.T) {
+	// Matched items: 0, 2, 4161, 4163
+	f := newDirectFilter[int]([]uint64{
+		0b01, 0b0101,
+		0b10, 0b1010,
+	}).Match(0, IntegrationVariantDirect)
+
+	d := NewDictionaryFilter[[]int, int](func(o []int) []int {
+		return o
+	}, ANDLabels)
+
+	d.Add([]int{1, 2, 3, 4})   // 0
+	d.Add([]int{3, 4, 11, 12}) // 1
+	d.Add([]int{1, 2, 5, 6})   // 2
+	d.Add([]int{7, 8, 9})      // 3
+	for i := 4; i <= 4160; i++ {
+		d.Add([]int{10})
+	}
+	d.Add([]int{3, 4})   // 4161
+	d.Add([]int{7, 8})   // 4162
+	d.Add([]int{13, 14}) // 4163
+	d.Add([]int{11, 12}) // 4164
+
+	items := d.Items(f)
+	slices.Sort(items)
+
+	require.Equal(t, []int{1, 2, 3, 4, 5, 6, 13, 14}, items)
+}
+
+func TestDictionaryItemsNil(t *testing.T) {
+	// Matched items: 0, 2, 4161, 4163
+	d := NewDictionaryFilter[[]int, int](func(o []int) []int {
+		return o
+	}, ANDLabels)
+
+	d.Add([]int{1, 2, 3, 4})   // 0
+	d.Add([]int{3, 4, 11, 12}) // 1
+	d.Add([]int{1, 2, 5, 6})   // 2
+	d.Add([]int{7, 8, 9})      // 3
+	for i := 4; i <= 4160; i++ {
+		d.Add([]int{10})
+	}
+	d.Add([]int{3, 4})   // 4161
+	d.Add([]int{7, 8})   // 4162
+	d.Add([]int{13, 14}) // 4163
+	d.Add([]int{11, 12}) // 4164
+
+	items := d.Items(nil)
+	slices.Sort(items)
+
+	require.Equal(t, []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}, items)
 }
