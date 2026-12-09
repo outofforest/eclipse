@@ -65,8 +65,9 @@ func (or *or[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 			iv2 = IntegrationVariantDirect
 		}
 		for _, f := range or.filters {
-			if s := f.Match(o, iv2); s != nil {
-				sources = append(sources, s(startChunkIndex))
+			sf := f.Match(o, iv2)
+			if s := sf(startChunkIndex); s != nil {
+				sources = append(sources, s)
 				iv2 = IntegrationVariantOR
 			}
 		}
@@ -133,8 +134,9 @@ func (and *and[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 			iv2 = IntegrationVariantDirect
 		}
 		for _, f := range and.filters {
-			if s := f.Match(o, iv2); s != nil {
-				sources = append(sources, s(startChunkIndex))
+			sf := f.Match(o, iv2)
+			if s := sf(startChunkIndex); s != nil {
+				sources = append(sources, s)
 				iv2 = IntegrationVariantAND
 			}
 		}
@@ -200,8 +202,9 @@ func (ra *repeatAnd[T]) Match(os []T, iv IntegrationVariant) LabelSourceFactory 
 			iv2 = IntegrationVariantDirect
 		}
 		for _, o := range os {
-			if s := ra.filter.Match(o, iv2); s != nil {
-				sources = append(sources, s(startChunkIndex))
+			sf := ra.filter.Match(o, iv2)
+			if s := sf(startChunkIndex); s != nil {
+				sources = append(sources, s)
 				iv2 = IntegrationVariantAND
 			}
 		}
