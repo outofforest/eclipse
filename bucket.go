@@ -104,7 +104,7 @@ func (b *bucketFilter[T, U]) Add(o T) {
 	b.index++
 }
 
-func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex uint64) LabelSource {
+func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	value := b.valueRangeFunc(o)
 	if value == nil {
 		return nil
@@ -114,7 +114,7 @@ func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex u
 		return b.buckets[i].from >= from
 	})
 	if iStart == len(b.buckets) || b.buckets[iStart].from > value.To {
-		return Direct(startChunkIndex, iv, []uint64{})
+		return Direct(iv, []uint64{})
 	}
 
 	iEnd := iStart + 1
@@ -125,8 +125,8 @@ func (b *bucketFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex u
 	case iStart == 0 && iEnd == len(b.buckets):
 		return nil
 	case iStart == 0:
-		return Direct(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels())
+		return Direct(iv, b.buckets[iEnd-1].encoder.Labels())
 	default:
-		return ANDNOTLabels(startChunkIndex, iv, b.buckets[iEnd-1].encoder.Labels(), b.buckets[iStart-1].encoder.Labels())
+		return ANDNOTLabels(iv, b.buckets[iEnd-1].encoder.Labels(), b.buckets[iStart-1].encoder.Labels())
 	}
 }

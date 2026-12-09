@@ -13,7 +13,7 @@ func TestDirectDirect(t *testing.T) {
 
 	l := []uint64{0b11, 0b0001, 0b0010, 0b1, 0b0100}
 
-	load := Direct(0, IntegrationVariantDirect, l)
+	load := Direct(IntegrationVariantDirect, l)(0)
 
 	result := newResult()
 	requireT.True(load(&result))
@@ -51,7 +51,7 @@ func TestDirectOr(t *testing.T) {
 
 	l := []uint64{0b11, 0b000100000000, 0b001000000000, 0b1, 0b010000000000}
 
-	load := Direct(0, IntegrationVariantOR, l)
+	load := Direct(IntegrationVariantOR, l)(0)
 
 	result := newResult()
 	requireT.True(load(&result))
@@ -89,7 +89,7 @@ func TestDirectAnd(t *testing.T) {
 
 	l := []uint64{0b11, 0b00011111, 0b00101111, 0b1, 0b01001111}
 
-	load := Direct(0, IntegrationVariantAND, l)
+	load := Direct(IntegrationVariantAND, l)(0)
 
 	result := newResult()
 	requireT.True(load(&result))
@@ -127,7 +127,7 @@ func TestDirectForward1(t *testing.T) {
 
 	l := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 
-	load := Direct(1, IntegrationVariantDirect, l)
+	load := Direct(IntegrationVariantDirect, l)(1)
 	result := newResult()
 
 	requireT.True(load(&result))
@@ -163,7 +163,7 @@ func TestDirectForward2(t *testing.T) {
 
 	l := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 
-	load := Direct(2, IntegrationVariantDirect, l)
+	load := Direct(IntegrationVariantDirect, l)(2)
 	result := newResult()
 
 	requireT.True(load(&result))
@@ -188,7 +188,7 @@ func TestDirectForward3(t *testing.T) {
 
 	l := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 
-	load := Direct(3, IntegrationVariantDirect, l)
+	load := Direct(IntegrationVariantDirect, l)(3)
 	result := newResult()
 
 	requireT.False(load(&result))
@@ -204,7 +204,7 @@ func TestORLabelDirect(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := ORLabels(0, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(IntegrationVariantDirect, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(or(&result))
@@ -256,7 +256,7 @@ func TestORLabelOr(t *testing.T) {
 	l2 := []uint64{0b11, 0b001000000000, 0b010000000000, 0b1, 0b100000000000, 0b1, 0b001000000000}
 	l3 := []uint64{0b11, 0b010000000000, 0b100000000000, 0b1, 0b000100000000}
 
-	or := ORLabels(0, IntegrationVariantOR, l1, l2, l3)
+	or := ORLabels(IntegrationVariantOR, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(or(&result))
@@ -308,7 +308,7 @@ func TestORLabelAnd(t *testing.T) {
 	l2 := []uint64{0b11, 0b001011110000, 0b010011110000, 0b1, 0b100011110000, 0b1, 0b001011110000}
 	l3 := []uint64{0b11, 0b010011110000, 0b100011110000, 0b1, 0b000111110000}
 
-	or := ORLabels(0, IntegrationVariantAND, l1, l2, l3)
+	or := ORLabels(IntegrationVariantAND, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(or(&result))
@@ -360,7 +360,7 @@ func TestORLabelForward1(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := ORLabels(1, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(IntegrationVariantDirect, l1, l2, l3)(1)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -398,7 +398,7 @@ func TestORLabelForward2(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := ORLabels(2, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(IntegrationVariantDirect, l1, l2, l3)(2)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -425,7 +425,7 @@ func TestORLabelForward3(t *testing.T) {
 	l2 := []uint64{0b11, 0b0010, 0b0100, 0b1, 0b1000, 0b1, 0b0010}
 	l3 := []uint64{0b11, 0b0100, 0b1000, 0b1, 0b0001}
 
-	or := ORLabels(3, IntegrationVariantDirect, l1, l2, l3)
+	or := ORLabels(IntegrationVariantDirect, l1, l2, l3)(3)
 	result := newResult()
 
 	requireT.False(or(&result))
@@ -441,7 +441,7 @@ func TestANDLabelDirect(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := ANDLabels(0, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(IntegrationVariantDirect, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -485,7 +485,7 @@ func TestANDLabelAnd(t *testing.T) {
 	l2 := []uint64{0b11, 0b11010000, 0b10110000, 0b1, 0b01110000, 0b1, 0b11010000}
 	l3 := []uint64{0b11, 0b10110000, 0b01110000, 0b1, 0b11100000}
 
-	and := ANDLabels(0, IntegrationVariantAND, l1, l2, l3)
+	and := ANDLabels(IntegrationVariantAND, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -529,7 +529,7 @@ func TestANDLabelOr(t *testing.T) {
 	l2 := []uint64{0b11, 0b110100000000, 0b101100000000, 0b1, 0b011100000000, 0b1, 0b110100000000}
 	l3 := []uint64{0b11, 0b101100000000, 0b011100000000, 0b1, 0b111000000000}
 
-	and := ANDLabels(0, IntegrationVariantOR, l1, l2, l3)
+	and := ANDLabels(IntegrationVariantOR, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -573,7 +573,7 @@ func TestANDLabelForward1(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := ANDLabels(1, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(IntegrationVariantDirect, l1, l2, l3)(1)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -604,7 +604,7 @@ func TestANDLabelForward2(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := ANDLabels(2, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(IntegrationVariantDirect, l1, l2, l3)(2)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -624,7 +624,7 @@ func TestANDLabelForward3(t *testing.T) {
 	l2 := []uint64{0b11, 0b1101, 0b1011, 0b1, 0b0111, 0b1, 0b1101}
 	l3 := []uint64{0b11, 0b1011, 0b0111, 0b1, 0b1110}
 
-	and := ANDLabels(3, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDLabels(IntegrationVariantDirect, l1, l2, l3)(3)
 
 	result := newResult()
 	requireT.False(and(&result))
@@ -654,7 +654,7 @@ func TestANDNOTLabelDirect(t *testing.T) {
 		not(0b1110),
 	)
 
-	and := ANDNOTLabels(0, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDNOTLabels(IntegrationVariantDirect, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -710,7 +710,7 @@ func TestANDNOTLabelAnd(t *testing.T) {
 		not(0b11100000),
 	)
 
-	and := ANDNOTLabels(0, IntegrationVariantAND, l1, l2, l3)
+	and := ANDNOTLabels(IntegrationVariantAND, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -766,7 +766,7 @@ func TestANDNOTLabelOr(t *testing.T) {
 		not(0b111000000000),
 	)
 
-	and := ANDNOTLabels(0, IntegrationVariantOR, l1, l2, l3)
+	and := ANDNOTLabels(IntegrationVariantOR, l1, l2, l3)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -822,7 +822,7 @@ func TestANDNOTLabelForward1(t *testing.T) {
 		not(0b1110),
 	)
 
-	and := ANDNOTLabels(1, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDNOTLabels(IntegrationVariantDirect, l1, l2, l3)(1)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -870,7 +870,7 @@ func TestANDNOTLabelForward2(t *testing.T) {
 		not(0b1110),
 	)
 
-	and := ANDNOTLabels(2, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDNOTLabels(IntegrationVariantDirect, l1, l2, l3)(2)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -907,7 +907,7 @@ func TestANDNOTLabelForward3(t *testing.T) {
 		not(0b1110),
 	)
 
-	and := ANDNOTLabels(3, IntegrationVariantDirect, l1, l2, l3)
+	and := ANDNOTLabels(IntegrationVariantDirect, l1, l2, l3)(3)
 
 	result := newResult()
 	requireT.False(and(&result))

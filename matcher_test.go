@@ -21,7 +21,7 @@ func TestMatcherIteratorHighDensity(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 0)
@@ -50,7 +50,7 @@ func TestMatcherIteratorLowDensity(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 0)
@@ -79,7 +79,7 @@ func TestMatcherIteratorForward1(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 1)
@@ -108,7 +108,7 @@ func TestMatcherIteratorForward2(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 2)
@@ -137,7 +137,7 @@ func TestMatcherIteratorForward4096(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 4096)
@@ -166,7 +166,7 @@ func TestMatcherIteratorForward4160(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 4160)
@@ -195,7 +195,7 @@ func TestMatcherIteratorForward4161(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	for range 2 {
 		it := itf(0, 4161)
@@ -224,7 +224,7 @@ func TestMatcherIteratorShift(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(0)
+	itf := Iterator(m.Match(0))
 
 	it := itf(0, 0)
 	i, ok := it()
@@ -300,7 +300,7 @@ func TestORDirect(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 0)
+	).Match(0, IntegrationVariantDirect)(0)
 
 	result := newResult()
 	requireT.True(or(&result))
@@ -356,7 +356,7 @@ func TestOROr(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantOR, 0)
+	).Match(0, IntegrationVariantOR)(0)
 
 	result := newResult()
 	requireT.True(or(&result))
@@ -412,7 +412,7 @@ func TestORAnd(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantAND, 0)
+	).Match(0, IntegrationVariantAND)(0)
 
 	result := newResult()
 	requireT.True(or(&result))
@@ -468,7 +468,7 @@ func TestORForward1(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 1)
+	).Match(0, IntegrationVariantDirect)(1)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -510,7 +510,7 @@ func TestORForward2(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 2)
+	).Match(0, IntegrationVariantDirect)(2)
 	result := newResult()
 
 	requireT.True(or(&result))
@@ -541,7 +541,7 @@ func TestORForward3(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 3)
+	).Match(0, IntegrationVariantDirect)(3)
 	result := newResult()
 
 	requireT.False(or(&result))
@@ -561,7 +561,7 @@ func TestANDDirect(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 0)
+	).Match(0, IntegrationVariantDirect)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -609,7 +609,7 @@ func TestANDAnd(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantAND, 0)
+	).Match(0, IntegrationVariantAND)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -657,7 +657,7 @@ func TestANDOr(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantOR, 0)
+	).Match(0, IntegrationVariantOR)(0)
 
 	result := newResult()
 	requireT.True(and(&result))
@@ -705,7 +705,7 @@ func TestANDForward1(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 1)
+	).Match(0, IntegrationVariantDirect)(1)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -740,7 +740,7 @@ func TestANDForward2(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 2)
+	).Match(0, IntegrationVariantDirect)(2)
 	result := newResult()
 
 	requireT.True(and(&result))
@@ -764,7 +764,7 @@ func TestANDForward3(t *testing.T) {
 		newDirectFilter[int](l1),
 		newDirectFilter[int](l2),
 		newDirectFilter[int](l3),
-	).Match(0, IntegrationVariantDirect, 3)
+	).Match(0, IntegrationVariantDirect)(3)
 
 	result := newResult()
 	requireT.False(and(&result))
@@ -790,49 +790,49 @@ func TestRepeatANDDirect(t *testing.T) {
 	result := Chunk{0b0101}
 	it := rand.Match([][]int{
 		{1},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{2},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0011}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{3},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{4},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{5},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1110}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{6},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1100}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{7},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1000}, result)
 
@@ -841,49 +841,49 @@ func TestRepeatANDDirect(t *testing.T) {
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{1, 2},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0011}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{2, 3},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{3, 4},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{4, 5},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{5, 6},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1110}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{6, 7},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1100}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{7, 8},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1000}, result)
 
@@ -893,7 +893,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{1, 2},
 		{1},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
@@ -901,7 +901,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{2, 3},
 		{2},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0011}, result)
 
@@ -909,7 +909,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{3, 4},
 		{3},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
@@ -917,7 +917,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{4, 5},
 		{4},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
@@ -925,7 +925,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{5, 6},
 		{5},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1110}, result)
 
@@ -933,7 +933,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{6, 7},
 		{6},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1100}, result)
 
@@ -941,7 +941,7 @@ func TestRepeatANDDirect(t *testing.T) {
 	it = rand.Match([][]int{
 		{7, 8},
 		{7},
-	}, IntegrationVariantDirect, 0)
+	}, IntegrationVariantDirect)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1000}, result)
 }
@@ -965,49 +965,49 @@ func TestRepeatANDAnd(t *testing.T) {
 	result := Chunk{0b0101}
 	it := rand.Match([][]int{
 		{1},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{2},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{3},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{4},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{5},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0100}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{6},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0100}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{7},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0000}, result)
 
@@ -1016,49 +1016,49 @@ func TestRepeatANDAnd(t *testing.T) {
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{1, 2},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{2, 3},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{3, 4},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{4, 5},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{5, 6},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0100}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{6, 7},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0100}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{7, 8},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0000}, result)
 
@@ -1068,7 +1068,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{1, 2},
 		{1},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
@@ -1076,7 +1076,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{2, 3},
 		{2},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0001}, result)
 
@@ -1084,7 +1084,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{3, 4},
 		{3},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
@@ -1092,7 +1092,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{4, 5},
 		{4},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
@@ -1100,7 +1100,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{5, 6},
 		{5},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0100}, result)
 
@@ -1108,7 +1108,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{6, 7},
 		{6},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0100}, result)
 
@@ -1116,7 +1116,7 @@ func TestRepeatANDAnd(t *testing.T) {
 	it = rand.Match([][]int{
 		{7, 8},
 		{7},
-	}, IntegrationVariantAND, 0)
+	}, IntegrationVariantAND)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0000}, result)
 }
@@ -1140,49 +1140,49 @@ func TestRepeatANDOr(t *testing.T) {
 	result := Chunk{0b0101}
 	it := rand.Match([][]int{
 		{1},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{2},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{3},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{4},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{5},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{6},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{7},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1101}, result)
 
@@ -1191,49 +1191,49 @@ func TestRepeatANDOr(t *testing.T) {
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{1, 2},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{2, 3},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{3, 4},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{4, 5},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{5, 6},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{6, 7},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1101}, result)
 
 	result = Chunk{0b0101}
 	it = rand.Match([][]int{
 		{7, 8},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1101}, result)
 
@@ -1243,7 +1243,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{1, 2},
 		{1},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0101}, result)
 
@@ -1251,7 +1251,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{2, 3},
 		{2},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
@@ -1259,7 +1259,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{3, 4},
 		{3},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b0111}, result)
 
@@ -1267,7 +1267,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{4, 5},
 		{4},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
@@ -1275,7 +1275,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{5, 6},
 		{5},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1111}, result)
 
@@ -1283,7 +1283,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{6, 7},
 		{6},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1101}, result)
 
@@ -1291,7 +1291,7 @@ func TestRepeatANDOr(t *testing.T) {
 	it = rand.Match([][]int{
 		{7, 8},
 		{7},
-	}, IntegrationVariantOR, 0)
+	}, IntegrationVariantOR)(0)
 	requireT.True(it(&result))
 	requireT.Equal(Chunk{0b1101}, result)
 }
@@ -1312,6 +1312,6 @@ func (d *directFilter[T]) Add(o T) {
 
 }
 
-func (d *directFilter[T]) Match(o T, iv IntegrationVariant, startIndex uint64) LabelSource {
-	return Direct(startIndex, iv, d.labels)
+func (d *directFilter[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
+	return Direct(iv, d.labels)
 }

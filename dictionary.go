@@ -7,7 +7,7 @@ var _ Filter[struct{}] = &dictionaryFilter[struct{}, int]{}
 
 type dictionaryFilter[T any, U comparable] struct {
 	dictFunc  ValueDictionaryFunc[T, U]
-	logicFunc func(startIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource
+	logicFunc func(iv IntegrationVariant, ls ...[]uint64) LabelSourceFactory
 	encoders  map[U]*encoder
 	index     uint64
 }
@@ -15,7 +15,7 @@ type dictionaryFilter[T any, U comparable] struct {
 // NewDictionaryFilter returns filter creating map for each item in dictionary.
 func NewDictionaryFilter[T any, U comparable](
 	dictFunc ValueDictionaryFunc[T, U],
-	logicFunc func(startIndex uint64, iv IntegrationVariant, ls ...[]uint64) LabelSource,
+	logicFunc func(iv IntegrationVariant, ls ...[]uint64) LabelSourceFactory,
 ) Filter[T] {
 	return &dictionaryFilter[T, U]{
 		dictFunc:  dictFunc,
@@ -37,13 +37,13 @@ func (d *dictionaryFilter[T, U]) Add(o T) {
 	d.index++
 }
 
-func (d *dictionaryFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkIndex uint64) LabelSource {
+func (d *dictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	values := d.dictFunc(o)
 	if len(values) == 0 {
 		if values == nil {
 			return nil
 		}
-		return Direct(startChunkIndex, iv, []uint64{})
+		return Direct(iv, []uint64{})
 	}
 	labels := make([][]uint64, 0, len(values))
 	for _, v := range values {
@@ -58,8 +58,8 @@ func (d *dictionaryFilter[T, U]) Match(o T, iv IntegrationVariant, startChunkInd
 	case 0:
 		return nil
 	case 1:
-		return Direct(startChunkIndex, iv, labels[0])
+		return Direct(iv, labels[0])
 	default:
-		return d.logicFunc(startChunkIndex, iv, labels...)
+		return d.logicFunc(iv, labels...)
 	}
 }

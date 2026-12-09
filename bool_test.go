@@ -21,11 +21,11 @@ func TestBool(t *testing.T) {
 		m.Add(i)
 	}
 
-	itf := m.Match(1)
+	itf := Iterator(m.Match(1))
 	it := itf(0, 0)
 	requireT.Nil(it)
 
-	itf = m.Match(0)
+	itf = Iterator(m.Match(0))
 	it = itf(0, 0)
 	requireT.NotNil(it)
 
