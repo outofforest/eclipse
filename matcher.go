@@ -66,9 +66,11 @@ func (or *or[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 		}
 		for _, f := range or.filters {
 			sf := f.Match(o, iv2)
-			if s := sf(startChunkIndex); s != nil {
-				sources = append(sources, s)
-				iv2 = IntegrationVariantOR
+			if sf != nil {
+				if s := sf(startChunkIndex); s != nil {
+					sources = append(sources, s)
+					iv2 = IntegrationVariantOR
+				}
 			}
 		}
 
@@ -135,9 +137,11 @@ func (and *and[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 		}
 		for _, f := range and.filters {
 			sf := f.Match(o, iv2)
-			if s := sf(startChunkIndex); s != nil {
-				sources = append(sources, s)
-				iv2 = IntegrationVariantAND
+			if sf != nil {
+				if s := sf(startChunkIndex); s != nil {
+					sources = append(sources, s)
+					iv2 = IntegrationVariantAND
+				}
 			}
 		}
 
@@ -203,9 +207,11 @@ func (ra *repeatAnd[T]) Match(os []T, iv IntegrationVariant) LabelSourceFactory 
 		}
 		for _, o := range os {
 			sf := ra.filter.Match(o, iv2)
-			if s := sf(startChunkIndex); s != nil {
-				sources = append(sources, s)
-				iv2 = IntegrationVariantAND
+			if sf != nil {
+				if s := sf(startChunkIndex); s != nil {
+					sources = append(sources, s)
+					iv2 = IntegrationVariantAND
+				}
 			}
 		}
 
@@ -252,9 +258,14 @@ func Iterator(source LabelSourceFactory) IteratorFactoryFunc {
 		offset += shift
 		startChunkIndex := offset / (numOfBits * numOfBits)
 
+		s := source(startChunkIndex)
+		if s == nil {
+			return nil
+		}
+
 		var labels Chunk
 		var initialized bool
-		s := source(startChunkIndex)
+
 		return func() (uint64, bool) {
 			for {
 				if offset%(numOfBits*numOfBits) == 0 || !initialized {
