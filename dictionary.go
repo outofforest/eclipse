@@ -3,9 +3,10 @@ package eclipse
 // ValueDictionaryFunc returns dictionary from object.
 type ValueDictionaryFunc[T, U any] func(o T) []U
 
-var _ Filter[struct{}] = &dictionaryFilter[struct{}, int]{}
+var _ Filter[struct{}] = &DictionaryFilter[struct{}, int]{}
 
-type dictionaryFilter[T any, U comparable] struct {
+// DictionaryFilter matches elements using dictionary of values.
+type DictionaryFilter[T any, U comparable] struct {
 	dictFunc  ValueDictionaryFunc[T, U]
 	logicFunc func(iv IntegrationVariant, ls ...[]uint64) LabelSourceFactory
 	encoders  map[U]*encoder
@@ -16,15 +17,16 @@ type dictionaryFilter[T any, U comparable] struct {
 func NewDictionaryFilter[T any, U comparable](
 	dictFunc ValueDictionaryFunc[T, U],
 	logicFunc func(iv IntegrationVariant, ls ...[]uint64) LabelSourceFactory,
-) Filter[T] {
-	return &dictionaryFilter[T, U]{
+) *DictionaryFilter[T, U] {
+	return &DictionaryFilter[T, U]{
 		dictFunc:  dictFunc,
 		logicFunc: logicFunc,
 		encoders:  map[U]*encoder{},
 	}
 }
 
-func (d *dictionaryFilter[T, U]) Add(o T) {
+// Add adds object to filter.
+func (d *DictionaryFilter[T, U]) Add(o T) {
 	values := d.dictFunc(o)
 	for _, v := range values {
 		e, exists := d.encoders[v]
@@ -37,7 +39,8 @@ func (d *dictionaryFilter[T, U]) Add(o T) {
 	d.index++
 }
 
-func (d *dictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
+// Match returns factory producing object matcher.
+func (d *DictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	values := d.dictFunc(o)
 	if len(values) == 0 {
 		if values == nil {
@@ -62,4 +65,35 @@ func (d *dictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFa
 	default:
 		return d.logicFunc(iv, labels...)
 	}
+}
+
+// Keys returns keys with non-empty match with source.
+func (d *DictionaryFilter[T, U]) Keys(source LabelSourceFactory) []U {
+	items := make([]U, 0, len(d.encoders))
+	if source == nil {
+		for i := range d.encoders {
+			items = append(items, i)
+		}
+		return items
+	}
+
+	its := make(map[U]*iterator, len(d.encoders))
+	for i, e := range d.encoders {
+		its[i] = newIterator(e.Labels())
+	}
+
+	s := source(0)
+	var r Chunk
+	for len(its) > 0 {
+		if !s(&r) {
+			break
+		}
+		for i, it := range its {
+			if it.Any(&r) {
+				items = append(items, i)
+				delete(its, i)
+			}
+		}
+	}
+	return items
 }

@@ -3,30 +3,33 @@ package eclipse
 // ValueBoolFunc returns bool value from object.
 type ValueBoolFunc[T any] func(o T) bool
 
-var _ Filter[struct{}] = &boolFilter[struct{}]{}
+var _ Filter[struct{}] = &BoolFilter[struct{}]{}
 
-type boolFilter[T any] struct {
+// BoolFilter matches items having boolean value set.
+type BoolFilter[T any] struct {
 	boolFunc ValueBoolFunc[T]
 	encoder  *encoder
 	index    uint64
 }
 
 // NewBoolFilter creates new boolean filter.
-func NewBoolFilter[T any](boolFunc ValueBoolFunc[T]) Filter[T] {
-	return &boolFilter[T]{
+func NewBoolFilter[T any](boolFunc ValueBoolFunc[T]) *BoolFilter[T] {
+	return &BoolFilter[T]{
 		boolFunc: boolFunc,
 		encoder:  newEncoder(),
 	}
 }
 
-func (b *boolFilter[T]) Add(o T) {
+// Add adds object to filter.
+func (b *BoolFilter[T]) Add(o T) {
 	if b.boolFunc(o) {
 		b.encoder.Set(b.index)
 	}
 	b.index++
 }
 
-func (b *boolFilter[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
+// Match returns factory producing object matcher.
+func (b *BoolFilter[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	if b.boolFunc(o) {
 		return Direct(iv, b.encoder.Labels())
 	}
