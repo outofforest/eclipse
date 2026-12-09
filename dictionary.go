@@ -25,6 +25,7 @@ func NewDictionaryFilter[T any, U comparable](
 	}
 }
 
+// Add adds object to filter.
 func (d *DictionaryFilter[T, U]) Add(o T) {
 	values := d.dictFunc(o)
 	for _, v := range values {
@@ -38,6 +39,7 @@ func (d *DictionaryFilter[T, U]) Add(o T) {
 	d.index++
 }
 
+// Match returns factory producing object matcher.
 func (d *DictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	values := d.dictFunc(o)
 	if len(values) == 0 {
@@ -65,7 +67,8 @@ func (d *DictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFa
 	}
 }
 
-func (d *DictionaryFilter[T, U]) Items(source LabelSourceFactory) []U {
+// Keys returns keys with non-empty match with source.
+func (d *DictionaryFilter[T, U]) Keys(source LabelSourceFactory) []U {
 	items := make([]U, 0, len(d.encoders))
 	if source == nil {
 		for i := range d.encoders {

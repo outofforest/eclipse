@@ -418,7 +418,7 @@ func TestDictionaryItems(t *testing.T) {
 	d.Add([]int{13, 14}) // 4163
 	d.Add([]int{11, 12}) // 4164
 
-	items := d.Items(f)
+	items := d.Keys(f)
 	slices.Sort(items)
 
 	require.Equal(t, []int{1, 2, 3, 4, 5, 6, 13, 14}, items)
@@ -442,7 +442,7 @@ func TestDictionaryItemsNil(t *testing.T) {
 	d.Add([]int{13, 14}) // 4163
 	d.Add([]int{11, 12}) // 4164
 
-	items := d.Items(nil)
+	items := d.Keys(nil)
 	slices.Sort(items)
 
 	require.Equal(t, []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}, items)

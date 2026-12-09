@@ -57,6 +57,7 @@ func NewBucketFilter[T any, U Bucketable](
 	}
 }
 
+// Add adds object to filter.
 func (b *BucketFilter[T, U]) Add(o T) {
 	value := b.valueRangeFunc(o)
 	if value == nil {
@@ -105,6 +106,7 @@ func (b *BucketFilter[T, U]) Add(o T) {
 	b.index++
 }
 
+// Match returns factory producing object matcher.
 func (b *BucketFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	value := b.valueRangeFunc(o)
 	if value == nil {

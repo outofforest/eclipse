@@ -20,6 +20,7 @@ func NewBoolFilter[T any](boolFunc ValueBoolFunc[T]) *BoolFilter[T] {
 	}
 }
 
+// Add adds object to filter.
 func (b *BoolFilter[T]) Add(o T) {
 	if b.boolFunc(o) {
 		b.encoder.Set(b.index)
@@ -27,6 +28,7 @@ func (b *BoolFilter[T]) Add(o T) {
 	b.index++
 }
 
+// Match returns factory producing object matcher.
 func (b *BoolFilter[T]) Match(o T, iv IntegrationVariant) LabelSourceFactory {
 	if b.boolFunc(o) {
 		return Direct(iv, b.encoder.Labels())
