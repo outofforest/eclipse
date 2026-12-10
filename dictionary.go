@@ -70,7 +70,12 @@ func (d *DictionaryFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFa
 // Keys returns keys with non-empty match with source.
 func (d *DictionaryFilter[T, U]) Keys(source LabelSourceFactory) []U {
 	items := make([]U, 0, len(d.encoders))
-	if source == nil {
+
+	var s LabelSource
+	if source != nil {
+		s = source(0)
+	}
+	if s == nil {
 		for i := range d.encoders {
 			items = append(items, i)
 		}
@@ -82,7 +87,6 @@ func (d *DictionaryFilter[T, U]) Keys(source LabelSourceFactory) []U {
 		its[i] = newIterator(e.Labels())
 	}
 
-	s := source(0)
 	var r Chunk
 	for len(its) > 0 {
 		if !s(&r) {
