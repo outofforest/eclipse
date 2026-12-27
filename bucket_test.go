@@ -1191,3 +1191,45 @@ func TestBucketHighBound(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 }
+
+func TestBucketKeys(t *testing.T) {
+	// Matched items: 0, 2, 4161, 4163
+	f := newDirectFilter[int]([]uint64{
+		0b01, 0b0101,
+		0b10, 0b1010,
+	}).Match(0, IntegrationVariantDirect)
+
+	b := NewBucketFilter[int, int](10, func(o int) *Range[int] {
+		return new(Point(o))
+	})
+
+	b.Add(14) // 0
+	b.Add(5)
+	b.Add(20) // 2
+	for i := 3; i <= 4160; i++ {
+		b.Add(100)
+	}
+	b.Add(59) // 4161
+	b.Add(200)
+	b.Add(50) // 4163
+
+	require.Equal(t, new(FromTo(10, 60)), b.Range(f))
+}
+
+func TestBucketKeysNil(t *testing.T) {
+	b := NewBucketFilter[int, int](10, func(o int) *Range[int] {
+		return new(Point(o))
+	})
+
+	b.Add(14) // 0
+	b.Add(5)
+	b.Add(20) // 2
+	for i := 3; i <= 4160; i++ {
+		b.Add(100)
+	}
+	b.Add(59) // 4161
+	b.Add(200)
+	b.Add(50) // 4163
+
+	require.Equal(t, new(FromTo(0, 210)), b.Range(nil))
+}

@@ -1,6 +1,8 @@
 package eclipse
 
-import "sort"
+import (
+	"sort"
+)
 
 // ValueRangeFunc is the function returning range of value.
 type ValueRangeFunc[T any, U Bucketable] func(o T) *Range[U]
@@ -132,4 +134,51 @@ func (b *BucketFilter[T, U]) Match(o T, iv IntegrationVariant) LabelSourceFactor
 	default:
 		return ANDNOTLabels(iv, b.buckets[iEnd-1].encoder.Labels(), b.buckets[iStart-1].encoder.Labels())
 	}
+}
+
+// Range returns range with non-empty match with source.
+func (b *BucketFilter[T, U]) Range(source LabelSourceFactory) *Range[U] {
+	if len(b.buckets) == 0 {
+		return nil
+	}
+
+	var s LabelSource
+	if source != nil {
+		s = source(0)
+	}
+	if s == nil {
+		return &Range[U]{
+			From: b.buckets[0].from,
+			To:   b.buckets[len(b.buckets)-1].from + b.step,
+		}
+	}
+
+	its := make([]*iterator, len(b.buckets))
+	its2 := make([]*iterator, len(b.buckets))
+	for i, b := range b.buckets {
+		its[i] = newIterator(b.encoder.Labels())
+		its2[i] = newIterator(b.encoder.Labels())
+	}
+
+	var r Chunk
+	var rng *Range[U]
+	var start int
+	for start < len(its) && s(&r) {
+		s := start
+		for i, it := range its[s:] {
+			if s+i > 0 {
+				its2[s+i-1].AndNot(&r)
+			}
+			if it.Any(&r) {
+				if rng == nil {
+					rng = &Range[U]{
+						From: b.buckets[s+i].from,
+					}
+				}
+				rng.To = b.buckets[s+i].from + b.step
+				start = s + i + 1
+			}
+		}
+	}
+	return rng
 }
