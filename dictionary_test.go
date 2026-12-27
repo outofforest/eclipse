@@ -395,7 +395,7 @@ func TestDictionary2(t *testing.T) {
 	requireT.False(ok)
 }
 
-func TestDictionaryItems(t *testing.T) {
+func TestDictionaryKeys(t *testing.T) {
 	// Matched items: 0, 2, 4161, 4163
 	f := newDirectFilter[int]([]uint64{
 		0b01, 0b0101,
@@ -424,8 +424,7 @@ func TestDictionaryItems(t *testing.T) {
 	require.Equal(t, []int{1, 2, 3, 4, 5, 6, 13, 14}, items)
 }
 
-func TestDictionaryItemsNil(t *testing.T) {
-	// Matched items: 0, 2, 4161, 4163
+func TestDictionaryKeysNil(t *testing.T) {
 	d := NewDictionaryFilter[[]int, int](func(o []int) []int {
 		return o
 	}, ANDLabels)

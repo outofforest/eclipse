@@ -88,10 +88,7 @@ func (d *DictionaryFilter[T, U]) Keys(source LabelSourceFactory) []U {
 	}
 
 	var r Chunk
-	for len(its) > 0 {
-		if !s(&r) {
-			break
-		}
+	for len(its) > 0 && s(&r) {
 		for i, it := range its {
 			if it.Any(&r) {
 				items = append(items, i)
